@@ -1,5 +1,9 @@
 # FastAPI Project - Backend
 
+
+---- seed base de données (fake data)-------
+python -m pip install faker
+python -m scripts.seed.py
 ## Requirements
 
 * [Docker](https://www.docker.com/).
