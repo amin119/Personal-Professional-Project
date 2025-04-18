@@ -1,9 +1,21 @@
 # FastAPI Project - Backend
 
 
----- seed base de données (fake data)-------
-python -m pip install faker
-python -m scripts.seed.py
+### Seed Fake Data
+
+To populate the database with fake data, follow these steps:
+
+1. Run the `seed.py` script twice,but you'll be modifying the `main` function to run them one after the other:
+
+    - **First execution**: It will call the `seed_candidates()` function to insert fake candidates.
+    - **Second execution**: It will call the `seed_resumes()` function to insert fake resumes associated with the candidates.
+
+   You can run the script with the following command:
+
+   ```bash
+   python scripts/seed.py
+
+(first in main seed_candidates() function than run with main seed_resumes())
 ## Requirements
 
 * [Docker](https://www.docker.com/).

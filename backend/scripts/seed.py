@@ -82,7 +82,10 @@ def get_all_candidates_from_db() -> List[Candidate]:
     with Session(engine) as session:
         return session.query(Candidate).all()
 
+
 if __name__ == "__main__":
+    seed_candidates()
+""""""""""if __name__ == "__main__":
     # Charge les candidats depuis la base de données au lieu du fichier JSON
     candidates = get_all_candidates_from_db()
 
@@ -92,4 +95,4 @@ if __name__ == "__main__":
         seed_resumes(candidate_data)
         print("Resumes have been successfully seeded.")
     else:
-        print("No candidates found in the database.")
+        print("No candidates found in the database.")"""""""""
