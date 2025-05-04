@@ -1,5 +1,4 @@
 import {
-  Box,
   Flex,
   Heading,
   Text,
@@ -133,7 +132,7 @@ function ResetPassword() {
             />
 
             <Center w="100%" mt={6}>
-              <Button variant="solidPurple" type="submit">
+              <Button variant="solid" type="submit">
                 Reset Password
               </Button>
             </Center>

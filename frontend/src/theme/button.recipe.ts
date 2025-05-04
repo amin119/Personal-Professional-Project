@@ -17,7 +17,7 @@ export const buttonRecipe = defineRecipe({
           bg: "gray.100",
         },
       },
-      solidPurple: {
+      solid: {
         borderRadius: "8px",
         height: "48px",
         width: "206px",
@@ -29,7 +29,7 @@ export const buttonRecipe = defineRecipe({
           boxShadow: "inset 0px 6px 6px rgba(0, 0, 0, 0.2)",
         },
       },
-      outlineWhite: {
+      outline: {
         borderRadius: "8px",
         height: "48px",
         width: "206px",

@@ -29,12 +29,15 @@ export const system = createSystem(defaultConfig, {
           orange: { value: "#FFB58F" },
           green: { value: "#C1FF00" },
           grey:{value: "#5E5E5E"},
-          star:{value:"#FFBF00"}
+          star:{value:"#FFBF00"},
+          white:{value:"#FFFFFF"},
+          white2:{value:"#F5F5F5"}
         },
       },
       fonts: {
         body: { value: "'Space Grotesk', sans-serif" },
         heading: { value: "'Space Grotesk', sans-serif" },
+        menu : { value: "Inter, sans-serif"},
       },
     },
     

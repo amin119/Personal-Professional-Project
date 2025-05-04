@@ -1,5 +1,4 @@
 import {
-  Box,
   Button,
   Flex,
   Heading,
@@ -104,7 +103,7 @@ function RecoverPassword() {
             </Field>
 
             <Center w="100%" mt={6}>
-              <Button variant="solidPurple" type="submit" loading={isSubmitting}>
+              <Button variant="solid" type="submit" loading={isSubmitting}>
                 Continue
               </Button>
             </Center>
