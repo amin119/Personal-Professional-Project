@@ -1,5 +1,3 @@
-import React from "react"
-
 import { Box, Container, Flex, Image, Input, Text } from "@chakra-ui/react"
 import {
   Link as RouterLink,
@@ -18,32 +16,31 @@ import { emailPattern, passwordRules } from "../../utils"
 import Logo from "/assets/images/favicon.svg"
 
 
-function LoginForm({ switchToSignUp }: { switchToSignUp: () => void }) {
-    const { loginMutation, error, resetError } = useAuth()
-    const {
-      register,
-      handleSubmit,
-      formState: { errors, isSubmitting },
-    } = useForm<AccessToken>({
-      mode: "onBlur",
-      criteriaMode: "all",
-      defaultValues: {
-        username: "",
-        password: "",
-      },
-    })
-  
-    const onSubmit: SubmitHandler<AccessToken> = async (data) => {
-      if (isSubmitting) return
-  
-      resetError()
-  
-      try {
-        await loginMutation.mutateAsync(data)
-      } catch {
-      }
+export default function LoginForm({ switchToSignUp }: { switchToSignUp: () => void }) {
+  const { loginMutation, error, resetError } = useAuth()
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<AccessToken>({
+    mode: "onBlur",
+    criteriaMode: "all",
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  })
+
+  const onSubmit: SubmitHandler<AccessToken> = async (data) => {
+    if (isSubmitting) return
+
+    resetError()
+
+    try {
+      await loginMutation.mutateAsync(data)
+    } catch {
     }
-  
+  }
     return (
       <>
         <Flex minH="100vh" direction="column" pt={12} align="center">
@@ -100,8 +97,8 @@ function LoginForm({ switchToSignUp }: { switchToSignUp: () => void }) {
           <RouterLink to="/recover-password" className="main-link">
             Forgot Password?
           </RouterLink>
-          <Button variant="solidPurple" type="submit" loading={isSubmitting} size="md"  bg="main" color="white">
-            Log In
+          <Button variant="solid" type="submit" loading={isSubmitting} size="md">
+          Log In
           </Button>
           <Text>
       Don't have an account?{" "}
@@ -114,4 +111,4 @@ function LoginForm({ switchToSignUp }: { switchToSignUp: () => void }) {
       </>
     )
   }
-  export default LoginForm
+

@@ -1,16 +1,14 @@
-import React, { useState } from "react";
 import {
   Box,
   Flex,
   Button,
   Text,
   Image,
-  useDisclosure,
-  Theme,
 } from "@chakra-ui/react";
 import { createFileRoute } from "@tanstack/react-router";
-import LoginForm from "@/components/auth/LoginForm";
-import SignUpForm from "@/components/auth/SignUpForm";
+import LoginForm from "../components/Auth/LoginForm.tsx";
+import SignUpForm from "../components/Auth/SignUpForm.tsx";
+import { useState } from "react";
 
 export const Route = createFileRoute("/auth")({
   component: AuthLayout,
@@ -30,20 +28,18 @@ function AuthLayout() {
         position="relative"
         overflow="hidden"
       >
-        {/* Sliding Forms Container */}
         <Flex
           w="200%" 
           h="100%"
           transition="transform 0.6s ease"
           transform={isSignUp ? "translateX(-50%)" : "translateX(0)"}
         >
-         <Box w="50%" p={4}>
-  <LoginForm switchToSignUp={() => setIsSignUp(true)} />
-</Box>
-<Box w="50%" p={4}>
-  <SignUpForm switchToLogin={() => setIsSignUp(false)} />
-</Box>
-
+          <Box w="50%" p={4}>
+            <LoginForm switchToSignUp={() => setIsSignUp(true)} />
+          </Box>
+          <Box w="50%" p={4}>
+            <SignUpForm switchToLogin={() => setIsSignUp(false)} />
+          </Box>
         </Flex>
 
         {/* Right Side (Panel) */}
@@ -73,7 +69,7 @@ function AuthLayout() {
               : "Welcome! Enter your personal information and start the journey with us."}
           </Text>
           <Button
-            variant="outlineWhite"
+            variant="outline"
             onClick={() => setIsSignUp(!isSignUp)}
           >
             {isSignUp ? "Log In" : "Sign Up"}
