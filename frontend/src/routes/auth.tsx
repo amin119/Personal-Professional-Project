@@ -32,17 +32,18 @@ function AuthLayout() {
       >
         {/* Sliding Forms Container */}
         <Flex
-          w="200%" // Double width to hold both forms
+          w="200%" 
           h="100%"
           transition="transform 0.6s ease"
           transform={isSignUp ? "translateX(-50%)" : "translateX(0)"}
         >
-          <Box w="50%" p={4}>
-            <LoginForm />
-          </Box>
-          <Box w="50%" p={4}>
-            <SignUpForm />
-          </Box>
+         <Box w="50%" p={4}>
+  <LoginForm switchToSignUp={() => setIsSignUp(true)} />
+</Box>
+<Box w="50%" p={4}>
+  <SignUpForm switchToLogin={() => setIsSignUp(false)} />
+</Box>
+
         </Flex>
 
         {/* Right Side (Panel) */}

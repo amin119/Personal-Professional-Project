@@ -25,20 +25,20 @@ const verifyInput = async (
 };
 
 test("Inputs are visible, empty and editable", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/auth");
 
   await verifyInput(page, "Email");
   await verifyInput(page, "Password", { exact: true });
 });
 
 test("Log In button is visible", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/auth");
 
   await expect(page.getByRole("button", { name: "Log In" })).toBeVisible();
 });
 
 test("Forgot Password link is visible", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/auth");
 
   await expect(
     page.getByRole("link", { name: "Forgot password?" }),
@@ -46,7 +46,7 @@ test("Forgot Password link is visible", async ({ page }) => {
 });
 
 test("Log in with valid email and password ", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/auth");
 
   await fillForm(page, firstSuperuser, firstSuperuserPassword);
   await page.getByRole("button", { name: "Log In" }).click();
@@ -59,7 +59,7 @@ test("Log in with valid email and password ", async ({ page }) => {
 });
 
 test("Log in with invalid email", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/auth");
 
   await fillForm(page, "invalidemail", firstSuperuserPassword);
   await page.getByRole("button", { name: "Log In" }).click();
@@ -70,7 +70,7 @@ test("Log in with invalid email", async ({ page }) => {
 test("Log in with invalid password", async ({ page }) => {
   const password = randomPassword();
 
-  await page.goto("/login");
+  await page.goto("/auth");
   await fillForm(page, firstSuperuser, password);
   await page.getByRole("button", { name: "Log In" }).click();
 
@@ -80,7 +80,7 @@ test("Log in with invalid password", async ({ page }) => {
 // Log out
 
 test("Successful log out", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/auth");
 
   await fillForm(page, firstSuperuser, firstSuperuserPassword);
   await page.getByRole("button", { name: "Log In" }).click();
@@ -93,11 +93,11 @@ test("Successful log out", async ({ page }) => {
 
   await page.getByTestId("user-menu").click();
   await page.getByRole("menuitem", { name: "Log out" }).click();
-  await page.waitForURL("/login");
+  await page.waitForURL("/auth");
 });
 
 test("Logged-out user cannot access protected routes", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/auth");
 
   await fillForm(page, firstSuperuser, firstSuperuserPassword);
   await page.getByRole("button", { name: "Log In" }).click();
@@ -110,18 +110,18 @@ test("Logged-out user cannot access protected routes", async ({ page }) => {
 
   await page.getByTestId("user-menu").click();
   await page.getByRole("menuitem", { name: "Log out" }).click();
-  await page.waitForURL("/login");
+  await page.waitForURL("/auth");
 
   await page.goto("/settings");
-  await page.waitForURL("/login");
+  await page.waitForURL("/auth");
 });
 
-test("Redirects to /login when token is wrong", async ({ page }) => {
+test("Redirects to /auth when token is wrong", async ({ page }) => {
   await page.goto("/settings");
   await page.evaluate(() => {
     localStorage.setItem("access_token", "invalid_token");
   });
   await page.goto("/settings");
-  await page.waitForURL("/login");
-  await expect(page).toHaveURL("/login");
+  await page.waitForURL("/auth");
+  await expect(page).toHaveURL("/auth");
 });

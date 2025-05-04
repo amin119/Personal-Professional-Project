@@ -18,7 +18,7 @@ import { emailPattern, passwordRules } from "../../utils"
 import Logo from "/assets/images/favicon.svg"
 
 
-function LoginForm() {
+function LoginForm({ switchToSignUp }: { switchToSignUp: () => void }) {
     const { loginMutation, error, resetError } = useAuth()
     const {
       register,
@@ -104,11 +104,11 @@ function LoginForm() {
             Log In
           </Button>
           <Text>
-            Don't have an account?{" "}
-            <RouterLink to="/signup" className="main-link">
-              Sign Up
-            </RouterLink>
-          </Text>
+      Don't have an account?{" "}
+      <Box as="button" className="main-link" onClick={switchToSignUp}>
+        Sign Up
+      </Box>
+    </Text>
         </Container>
         </Flex>
       </>

@@ -1,10 +1,7 @@
 import React from "react";
-
 import { Box, Container, Flex, Image, Input, Text } from "@chakra-ui/react";
-import { Link as RouterLink } from "@tanstack/react-router";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { FiLock, FiUser } from "react-icons/fi";
-
 import type { UserRegister } from "../../client";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -12,14 +9,13 @@ import { InputGroup } from "../ui/input-group";
 import { PasswordInput } from "../ui/password-input";
 import useAuth from "../../hooks/useAuth";
 import { confirmPasswordRules, emailPattern, passwordRules } from "../../utils";
-import Logo from "/assets/images/favicon.svg"
-
+import Logo from "/assets/images/favicon.svg";
 
 interface UserRegisterForm extends UserRegister {
   confirm_password: string;
 }
 
-function SignUpForm() {
+function SignUpForm({ switchToLogin }: { switchToLogin: () => void }) {
   const { signUpMutation } = useAuth();
   const {
     register,
@@ -42,8 +38,7 @@ function SignUpForm() {
   };
 
   return (
-    <>
-            <Flex minH="100vh" direction="column" pt={12} align="center">
+    <Flex minH="100vh" direction="column" pt={12} align="center">
       <Container
         as="form"
         onSubmit={handleSubmit(onSubmit)}
@@ -52,10 +47,7 @@ function SignUpForm() {
         centerContent
         gap={4}
       >
-        <br />
-        <br />
-     <Flex position="relative" justify="center" align="center" mb={4} gap={4}>
-          {/* Logo near Sign In */}
+        <Flex position="relative" justify="center" align="center" mb={4} gap={4}>
           <Box position="absolute" top="-10px" right="-40px" w="26.11px" h="22.27px">
             <Image src={Logo} alt="logo" />
           </Box>
@@ -68,82 +60,79 @@ function SignUpForm() {
           >
             Sign Up
           </Text>
-      
-    </Flex>
-    <Flex position="relative" justify="center" align="center" mb={4} w={"100%"}>
-    <Box as="form" onSubmit={handleSubmit(onSubmit)} w="100%" maxW="md"gap={4}>
-      <Field invalid={!!errors.full_name} errorText={errors.full_name?.message}>
-        <InputGroup w="100%" startElement={<FiUser />}>
-          <Input
-            id="full_name"
-            minLength={3}
-            {...register("full_name", {
-              required: "Full Name is required",
-            })}
-            placeholder="Full Name"
-            type="text"
-          />
-        </InputGroup>
-      </Field>
-<br />
-      <Field invalid={!!errors.email} errorText={errors.email?.message}>
-        <InputGroup w="100%" startElement={<FiUser />}>
-          <Input
-            id="email"
-            {...register("email", {
-              required: "Email is required",
-              pattern: emailPattern,
-            })}
-            placeholder="Email"
-            type="email"
-          />
-        </InputGroup>
-      </Field>
-<br />
-      <PasswordInput
-        type="password"
-        startElement={<FiLock />}
-        {...register("password", passwordRules())}
-        placeholder="Password"
-        errors={errors}
-      />
-      <br />
-      <PasswordInput
-        type="confirm_password"
-        startElement={<FiLock />}
-        {...register("confirm_password", confirmPasswordRules(getValues))}
-        placeholder="Confirm Password"
-        errors={errors}
-      />
-      <Flex alignItems={"center"} position="relative" justify="center" align="center" 
-      >
-      <Button
-        mt={4}
-        variant="solidPurple"
-        type="submit"
-        loading={isSubmitting}
-        bg="main"
-      >
-        Sign Up
-      </Button>
-      <br />
-      
-      <Text mt={4}>
-      <br />
-        Already have an account?{" "}
-        <RouterLink to="/LoginForm" className="main-link">
-          Log In
-        </RouterLink>
-      </Text>
-      </Flex>
+        </Flex>
 
-    </Box>
-    </Flex>
+        <Field invalid={!!errors.full_name} errorText={errors.full_name?.message}>
+          <InputGroup w="100%" startElement={<FiUser />}>
+            <Input
+              id="full_name"
+              minLength={3}
+              {...register("full_name", {
+                required: "Full Name is required",
+              })}
+              placeholder="Full Name"
+              type="text"
+            />
+          </InputGroup>
+        </Field>
 
-    </Container>
-    </Flex>
+        <Field invalid={!!errors.email} errorText={errors.email?.message}>
+          <InputGroup w="100%" startElement={<FiUser />}>
+            <Input
+              id="email"
+              {...register("email", {
+                required: "Email is required",
+                pattern: emailPattern,
+              })}
+              placeholder="Email"
+              type="email"
+            />
+          </InputGroup>
+        </Field>
 
-    </>
+        <PasswordInput
+          type="password"
+          startElement={<FiLock />}
+          {...register("password", passwordRules())}
+          placeholder="Password"
+          errors={errors}
+        />
+
+        <PasswordInput
+          type="password" // ✅ fixed
+          startElement={<FiLock />}
+          {...register("confirm_password", confirmPasswordRules(getValues))}
+          placeholder="Confirm Password"
+          errors={errors}
+        />
+
+        <Flex alignItems="center" justify="center">
+          <Button
+            mt={4}
+            variant="solidPurple"
+            type="submit"
+            loading={isSubmitting}
+            bg="main"
+          >
+            Sign Up
+          </Button>
+        </Flex>
+
+        <Text mt={4} textAlign="center">
+          Already have an account?{" "}
+          <Box
+            as="span"
+            role="button"
+            tabIndex={0}
+            onClick={switchToLogin}
+            className="main-link"
+            _hover={{ textDecoration: "underline", cursor: "pointer" }}
+          >
+            Log In
+          </Box>
+        </Text>
+      </Container>
+    </Flex>
   );
 }
 
