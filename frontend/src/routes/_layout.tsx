@@ -1,10 +1,8 @@
-import { Flex } from "@chakra-ui/react"
+import { Flex, Box } from "@chakra-ui/react"
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router"
 
 import Navbar from "@/components/Common/Navbar"
 import MenuBar from "@/components/Common/MenuBar"
-import { Box } from "@chakra-ui/react"  
-
 import { isLoggedIn } from "@/hooks/useAuth"
 
 export const Route = createFileRoute("/_layout")({
@@ -21,16 +19,13 @@ export const Route = createFileRoute("/_layout")({
 function Layout() {
   return (
     <Flex direction="column" h="100vh">
-            <Navbar />
-  <Box
-    position="fixed"
-    top="120px"
-    left="0"
-    h="calc(100vh - 120px)"
-    zIndex="999"
-  >
-    <MenuBar />
-  </Box>
+      <Navbar />
+      <Flex flex="1" mt="120px"> 
+        <MenuBar />
+        <Box flex="1" p={4}>
+          <Outlet />
+        </Box>
+      </Flex>
     </Flex>
   )
 }

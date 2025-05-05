@@ -40,7 +40,7 @@ const MenuButton = ({ label, icon, hoverIcon, path, isActive, expanded }: Button
           transition="0.2s ease"
         />
       </Box>
-      {expanded && <Text>{label}</Text>}
+      {expanded && <Text fontFamily={"menu"}>{label}</Text>}
     </Flex>
   );
 };

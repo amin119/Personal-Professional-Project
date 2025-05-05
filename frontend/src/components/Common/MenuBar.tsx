@@ -10,14 +10,6 @@ const MotionFlex = motion(Flex);
 const Menubar = () => {
   const [expanded, setExpanded] = useState(false);
 
-  const menuStyles = {
-    fontFamily: "Inter, sans-serif",
-    fontWeight: "400",
-    fontSize: "16px",
-    color: "#000",
-    lineHeight: "140%",
-  };
-
   return (
       <MotionFlex
         direction="column"
@@ -27,13 +19,13 @@ const Menubar = () => {
         py={2}
         px={4}
         boxShadow="lg"
-        marginX={4}
+        marginLeft={8}
         marginY={2}
         position="relative"
         animate={{ width: expanded ? 250 : 120 }}
         transition={{ duration: 0.3 }}
-        style={menuStyles}
-      >
+        textStyle="menu"
+        >
         <MenuSection title="MENU" items={menuItems} expanded={expanded} />
         <MenuSection title="SETTINGS" items={settingsItems} expanded={expanded} />
         

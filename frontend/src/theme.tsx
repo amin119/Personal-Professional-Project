@@ -16,6 +16,13 @@ export const system = createSystem(defaultConfig, {
       color: "ui.main",
       fontWeight: "bold",
     },
+    h1: {
+      fontFamily: "Inter, sans-serif",
+      fontWeight: "600",
+      fontSize: "4xl",
+      lineHeight: "140%",
+      color: "ui.primary",
+},
   },
   theme: {
 
@@ -31,7 +38,8 @@ export const system = createSystem(defaultConfig, {
           grey:{value: "#5E5E5E"},
           star:{value:"#FFBF00"},
           white:{value:"#FFFFFF"},
-          white2:{value:"#F5F5F5"}
+          white2:{value:"#F5F5F5"},
+          grey2:{value:"#49454F"},
         },
       },
       fonts: {
@@ -40,9 +48,9 @@ export const system = createSystem(defaultConfig, {
         menu : { value: "Inter, sans-serif"},
       },
     },
-    
     recipes: {
       button: buttonRecipe,
     },
-  },
+    
+  }
 })
