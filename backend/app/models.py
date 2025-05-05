@@ -127,6 +127,9 @@ class CandidateBase(SQLModel):
 class Candidate(CandidateBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     resumes: list["Resume"] = Relationship(back_populates="candidate")
+    job_id: uuid.UUID = Field(foreign_key="job.id", nullable=False)
+    job: Optional["Job"] = Relationship(back_populates="candidates")
+    applied_at: datetime = Field(default_factory=datetime.now)
 
 class Candidates(SQLModel):
     data: list[Candidate]
@@ -138,7 +141,8 @@ class CandidateCreate(CandidateBase):
 
 class CandidateRead(CandidateBase):
     id: uuid.UUID
-
+class CandidateReadFromJob(CandidateBase):
+    job_id: uuid.UUID
 
 class CandidateUpdate(SQLModel):
     name: str = Field(default=None, max_length=255)
@@ -167,3 +171,34 @@ class ResumeCreate(ResumeBase):
 class ResumeRead(ResumeBase):
     id: uuid.UUID
     candidate_id: uuid.UUID
+
+############ Model Job #######################
+class JobBase(SQLModel):
+    title: str = Field(max_length=255)
+    description: str = Field(default=None, max_length=255)
+    location: str = Field(default=None, max_length=255)
+    company_name: str = Field(default=None, max_length=255)
+    created_at: datetime = Field(default_factory=datetime.now)
+    updated_at: datetime = Field(default_factory=datetime.now)
+    is_active: bool = Field(default=True)
+    application_deadline: datetime = Field(default=None)
+class Job(JobBase, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    candidates: list["Candidate"] = Relationship(back_populates="job")
+
+class JobCreate(JobBase):
+    pass
+class JobRead(JobBase):
+    id: uuid.UUID
+    candidates: list[uuid.UUID] = Field(default=None)
+class JobUpdate(SQLModel):
+    title: str = Field(default=None, max_length=255)
+    description: str = Field(default=None, max_length=255)
+    location: str = Field(default=None, max_length=255)
+    company_name: str = Field(default=None, max_length=255)
+    created_at: datetime = Field(default=None)
+    updated_at: datetime = Field(default=None)
+    is_active: bool = Field(default=True)
+    application_deadline: datetime = Field(default=None)
+class JobDelete(SQLModel):
+    id: uuid.UUID = Field(default=None, primary_key=True)
