@@ -1,4 +1,4 @@
-import { Box, Color, Flex, Tabs } from "@chakra-ui/react";
+import { Box, Flex, Tabs } from "@chakra-ui/react";
 
 type TabType = {
   title: string;
