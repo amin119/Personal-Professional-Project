@@ -7,8 +7,8 @@ const MenuSection = ({ title, items, expanded }: { title: string; items: any[]; 
    
 
     return (
-      <Stack mt={4} width="100%">
-        <Text textAlign="left" fontSize={"17px"}>{title}</Text>
+      <Stack margin={2} width="100%">
+        <Text textAlign="left" fontSize={"16px"}>{title}</Text>
         {items.map((item) => {
   const isActive = route.location.pathname === item.path;
   return (

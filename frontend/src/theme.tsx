@@ -7,26 +7,27 @@ export const system = createSystem(defaultConfig, {
       fontSize: "16px",
     },
     body: {
-      fontSize: "0.875rem",
+      fontSize: "sm",
       margin: 0,
       padding: 0,
       fontFamily: "Inter, sans-serif",
+      fontWeight: "normal" 
     },
     ".main-link": {
       color: "ui.main",
       fontWeight: "bold",
     },
     h1: {
-      fontWeight: "600",
+      fontWeight: "bold",
       fontSize: "4xl",
       lineHeight: "140%",
       color: "ui.primary",
 },
 h2:{
-  fontWeight: "400",
-  fontSize: "3xl",
+  fontWeight: "bold",
+  fontSize: "2xl",
   color: "ui.primary",
-}
+},
   },
   theme: {
 

@@ -20,7 +20,7 @@ function Layout() {
   return (
     <Flex direction="column" h="100vh">
       <Navbar />
-      <Flex flex="1" mt="120px" overflow="hidden">
+      <Flex flex="1" mt="120px" >
         <MenuBar />
         <Box
           flex="1"

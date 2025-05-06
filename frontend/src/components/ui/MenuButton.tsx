@@ -26,14 +26,19 @@ const MenuButton = ({ label, icon, hoverIcon, path, isActive, expanded }: Button
       color={isActiveOrHovered ? "white" : "black"}
       cursor="pointer"
       justifyContent={expanded ? "flex-start" : "center"}
-      gap={expanded ? 4 : 0}
+      gap={expanded ? 2: 0}
       role="group"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={() => router.navigate({ to: path })}
       transition="0.2s"
     >
-      <Box as="button" aria-label={label} bg="transparent" borderRadius="5px" p={2}>
+      <Box as="button" aria-label={label} bg="transparent" borderRadius="5px"
+              p={1}
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+      >
         <Image
           src={isActiveOrHovered && hoverIcon ? hoverIcon : icon}
           alt={label}

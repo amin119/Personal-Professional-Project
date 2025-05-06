@@ -20,8 +20,8 @@ const Menubar = () => {
         px={4}
         boxShadow="lg"
         marginLeft={8}
-        marginY={8}
-        h={"92%"}
+        marginY={4}
+        h={"95%"}
         position="relative"
         animate={{ width: expanded ? 250 : 120 }}
         transition={{ duration: 0.3 }}
@@ -34,11 +34,10 @@ const Menubar = () => {
   icon={expanded ? "/assets/icons/chevrons-left.svg" : "/assets/icons/chevrons-right.svg"}
   alt="Toggle Sidebar"
   onClick={() => setExpanded((prev) => !prev)}
-  bg="secondary"
-  hoverBg="secondary"
+  bg="ui.secondary"
+  hoverBg="ui.secondary"
   size={25}
-  radius="18px"
-/>
+  radius="18px"/>
 
       </MotionFlex>
 
