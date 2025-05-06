@@ -130,7 +130,7 @@ function RecoverPassword() {
           </Text>
           <br />
           <Image src="/assets/images/rect.png" />
-          <Text fontSize="md" mb={6}>
+          <Text fontSize="md" mb={6} mx={6}>
             Trouble signing in? Enter your email to recover your password.
           </Text>
         </Flex>

@@ -1,26 +1,26 @@
 import { Box, Container, Text } from "@chakra-ui/react"
-import { createFileRoute } from "@tanstack/react-router"
 import  TabsContainer  from "@/components/ui/tabs-container"
 import useAuth from "@/hooks/useAuth"
+import { createFileRoute } from "@tanstack/react-router";
+import Start from "@/components/Dashboard/start"
+import TotalSummary from "@/components/Dashboard/summary"
+import ActiveCampaigns from "@/components/Dashboard/active-compains"
 
 export const Route = createFileRoute("/_layout/")({
   component: Dashboard,
 })
-const tabs = [
+
+const startTabComponent = (
+  <Box p={4} flex={"row"} >
+    <Start />
+<TotalSummary/>
+<ActiveCampaigns/>
+  </Box>
+);const tabs = [
   {
-    title: "Tab 1",
-    component: <Text>Dolore ex esse laboris elit magna esse sunt</Text>,
-  },
-  {
-    title: "Tab 2",
-    component: (
-      <Text>
-        Pariatur in veniam Lorem est occaecat do magna nisi mollit ipsum sit
-        adipisicing fugiat ex.
-      </Text>
-    ),
-  },
-];
+    title: "Overview",
+    component: startTabComponent,
+  },];
 
 
 function Dashboard() {
@@ -35,6 +35,7 @@ function Dashboard() {
             Hi, {currentUser?.full_name || currentUser?.email} 👋🏼
           </Text>
           <Text>Welcome back, nice to see you again!</Text>
+          
           <TabsContainer tabs={tabs} />
           
                   </Box>
@@ -42,3 +43,5 @@ function Dashboard() {
     </>
   )
 }
+
+

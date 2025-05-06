@@ -5,10 +5,10 @@ interface CustomBadgeProps {
   content: string | ReactNode;
   variant: "pillPrimary" | "pillSecondary" | "circlePrimary" | "circleSecondary";
   color:"ui.secondary" |"ui.main" | "ui.orange" | "ui.green" ;
-
+  width?:string;
 }
 
-const Badge: React.FC<CustomBadgeProps> = ({ content, variant,color }) => {
+const Badge: React.FC<CustomBadgeProps> = ({ content, width, variant,color }) => {
   const isCircle = variant.startsWith("circle");
   const isPrimary = variant.endsWith("Primary");
 
@@ -34,7 +34,12 @@ const Badge: React.FC<CustomBadgeProps> = ({ content, variant,color }) => {
       borderRadius={isCircle ? "full" : "11.5px"}
       backgroundColor={bgColor}
       color={textColor}
-      width={isCircle ? "30px" : "69px"}
+      width={
+        width ? width
+          : isCircle
+          ? "30px"
+          : "69px"
+      }
       height={isCircle ? "30px" : "23px"}
       px={isCircle ? 0 : "6px"}
       py={isCircle ? 0 : "1px"}
@@ -42,15 +47,6 @@ const Badge: React.FC<CustomBadgeProps> = ({ content, variant,color }) => {
     >
       {typeof content === "string" ? (
         <Flex direction="row" align="center" gap="5px">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="5"
-            height="5"
-            viewBox="0 0 5 5"
-            fill="none"
-          >
-            <circle cx="2.5" cy="2.5" r="2.5" fill={color} />
-          </svg>
           <Text>{content}</Text>
         </Flex>
       ) : (

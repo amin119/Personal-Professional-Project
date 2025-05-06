@@ -81,11 +81,25 @@ export const CardBase: React.FC<CardBaseProps> = ({
       >
         <Card.Body padding={4}>
           <Stack direction="column" align="flex-start">
-            <Badge
-              content={`Step ${step}`}
-              variant={isPrimary(variant) ? "pillPrimary" : "pillSecondary"}
-              color={color}
-            />
+          <Badge
+  content={
+    <Text as="span" display="flex" alignItems="center" gap={1}>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="5"
+        height="5"
+        viewBox="0 0 5 5"
+        fill="none"
+      >
+        <circle cx="2.5" cy="2.5" r="2.5" fill={color} />
+      </svg>
+      Step {step}
+    </Text>
+  }
+  variant={isPrimary(variant) ? "pillPrimary" : "pillSecondary"}
+  color={color}
+/>
+
             <Card.Title fontSize="sm" fontWeight="bold" color={textColor}>
               {text}
             </Card.Title>

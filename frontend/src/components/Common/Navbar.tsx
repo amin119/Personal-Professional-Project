@@ -14,7 +14,7 @@ function Navbar() {
       borderRadius="25px"
       bg="white"
       w="95%"
-      h="100px"
+      h="85px"
       flexShrink={0}
       justify="space-between"
       align="center"
