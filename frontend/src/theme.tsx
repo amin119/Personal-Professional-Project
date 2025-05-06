@@ -28,6 +28,11 @@ h2:{
   fontSize: "2xl",
   color: "ui.primary",
 },
+h3:{
+  fontWeight: "bold",
+  fontSize:"xl",
+  color:"ui.primary"
+}
   },
   theme: {
 

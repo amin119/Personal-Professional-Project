@@ -1,13 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Box, Flex, Image } from "@chakra-ui/react";  // Import Image
+import { Box} from "@chakra-ui/react";  
 import MenuBar from "@/components/Common/MenuBar.tsx";
 import NavBar from "@/components/Common/Navbar.tsx";
-import CardBase from "@/components/ui/card.tsx";
 import Start from "@/components/Dashboard/start"
+import TabsContainer from "@/components/ui/tabs-container";
+import TotalSummary from "@/components/Dashboard/Summary"
 {/*This page is created for testing components */}
 export const Route = createFileRoute("/test")({
   component: TestPage,
 });
+const startTabComponent = (
+  <Box p={4} flex={"row"} >
+    <Start />
+<TotalSummary/>
+  </Box>
+);const tabs = [
+  {
+    title: "Overview",
+    component: startTabComponent,
+  },];
 
 function TestPage() {
   return (
@@ -32,16 +43,7 @@ function TestPage() {
           h="calc(100vh - 120px)"
         >
         <h1>Test Page</h1>
-        <Start/>
-        <Flex paddingTop="2">
-        <CardBase
-              text="Awareness"
-              icon={<Image src="assets/icons/bag3.svg" alt="Bag Icon" boxSize="20px" />}
-              variant="primary"
-              bottomText="Reach"
-              bottomNumber="25"
-            />
-            </Flex>
+        <TabsContainer tabs={tabs} />
       </Box>
       </Box>
     </>

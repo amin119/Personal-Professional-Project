@@ -1,6 +1,5 @@
-import { Card, Stack } from "@chakra-ui/react";
+import { Card, Stack, Text } from "@chakra-ui/react";
 import Badge from "./badge.tsx";
-import { Text } from "@chakra-ui/react";
 
 interface CardBaseProps {
   text: string;
@@ -9,7 +8,7 @@ interface CardBaseProps {
   icon?: React.ReactNode;
   step?: number;
   variant: "primary" | "outline";
-  color?:"ui.secondary" |"ui.main" | "ui.orange" | "ui.green" ;
+  color?: "ui.secondary" | "ui.main" | "ui.orange" | "ui.green";
 }
 
 const isPrimary = (variant: string) => {
@@ -22,14 +21,15 @@ export const CardBase: React.FC<CardBaseProps> = ({
   variant,
   bottomNumber,
   bottomText,
-  step ,
-  color = "ui.secondary"
+  step,
+  color = "ui.secondary",
 }) => {
+  const textColor = isPrimary(variant) ? "black" : "white";
   return icon ? (
     <Stack gap="4" direction="column" wrap="wrap">
       <Card.Root
         width="237px"
-        height="140px"
+        height="145px"
         borderRadius="10px"
         backgroundColor={isPrimary(variant) ? "white" : color}
         boxShadow="0px 4px 8px rgba(0, 0, 0, 0.1)"
@@ -39,24 +39,30 @@ export const CardBase: React.FC<CardBaseProps> = ({
             <Badge
               content={icon}
               variant={isPrimary(variant) ? "circlePrimary" : "circleSecondary"}
-              color = {color}
+              color={color}
             />
             {bottomText ? (
               <>
-                <Card.Title fontWeight="normal"  paddingTop={4}>
+                <Card.Title paddingTop={2} fontWeight="normal" color={textColor}>
                   {text}
                 </Card.Title>
-                <Card.Footer flexDirection="row" justifyContent="space-between" alignItems="center" p={0.5} >
-  <Text fontWeight="bold">
-    {bottomText}
-  </Text>
-  <Text fontWeight="bold" color={color}>
-    {bottomNumber}
-  </Text>
-</Card.Footer>
+                <Card.Footer
+                  flexDirection="row"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  p={0.5}
+                  marginTop={2}
+                >
+                  <Text fontWeight="bold" color={textColor}>
+                    {bottomText}
+                  </Text>
+                  <Text fontWeight="bold" color={color}>
+                    {bottomNumber}
+                  </Text>
+                </Card.Footer>
               </>
             ) : (
-              <Card.Title fontSize="md" fontWeight="bold">
+              <Card.Title fontSize="md" fontWeight="bold" color={textColor}>
                 {text}
               </Card.Title>
             )}
@@ -75,12 +81,14 @@ export const CardBase: React.FC<CardBaseProps> = ({
       >
         <Card.Body padding={4}>
           <Stack direction="column" align="flex-start">
-          <Badge
-  content={`Step ${step}`}
-  variant={isPrimary(variant) ? "pillPrimary" : "pillSecondary"}
-  color={color}
-/>
-            <Card.Title fontSize="sm" fontWeight="normal">{text}</Card.Title>
+            <Badge
+              content={`Step ${step}`}
+              variant={isPrimary(variant) ? "pillPrimary" : "pillSecondary"}
+              color={color}
+            />
+            <Card.Title fontSize="sm" fontWeight="bold" color={textColor}>
+              {text}
+            </Card.Title>
           </Stack>
         </Card.Body>
       </Card.Root>
