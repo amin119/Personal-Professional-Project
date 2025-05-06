@@ -27,13 +27,13 @@ export const CardBase: React.FC<CardBaseProps> = ({
   const textColor = isPrimary(variant) ? "black" : "white";
   return icon ? (
     <Stack gap="4" direction="column" wrap="wrap">
-      <Card.Root
-        width="237px"
-        height="145px"
-        borderRadius="10px"
-        backgroundColor={isPrimary(variant) ? "white" : color}
-        boxShadow="0px 4px 8px rgba(0, 0, 0, 0.1)"
-      >
+     <Card.Root
+  width="237px"
+  height={icon ? "145px" : "88px"}
+  backgroundColor={isPrimary(variant) ? "white" : color}
+  className="card-root"
+>
+
         <Card.Body p={4}>
           <Stack direction="column">
             <Badge
@@ -74,11 +74,9 @@ export const CardBase: React.FC<CardBaseProps> = ({
     <Stack direction="column" wrap="wrap">
       <Card.Root
         width="237px"
-        height="88px"
-        borderRadius="10px"
         backgroundColor={isPrimary(variant) ? "white" : color}
-        boxShadow="0px 4px 8px rgba(0, 0, 0, 0.1)"
-      >
+        className="card-root"
+>
         <Card.Body padding={4}>
           <Stack direction="column" align="flex-start">
           <Badge

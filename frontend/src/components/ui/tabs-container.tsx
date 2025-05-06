@@ -15,17 +15,17 @@ interface TabsContainerProps {
 const TabsContainer: React.FC<TabsContainerProps> = ({ tabs }) => {
   return (
     <Flex minH="100vh" p={4}>
-      <Tabs.Root defaultValue={tabs[0].title} width="full" variant={"line"} colorPalette={"ui.secondary"}>
+      <Tabs.Root defaultValue={tabs[0].title} width="full" variant={"line"} colorPalette="teal">
         <Tabs.List gap={4} >
           {tabs.map((tab, index) => (
             <Tabs.Trigger
             _selected={{
-              color: "ui.secondary",
+              color: "teal",
               borderBottom: "2px solid",
-              boxSizing: "border-box"
+              boxSizing: "teal"
             }}
             _hover={{ 
-              color: "ui.secondary",
+              color: "teal",
             }}
             key={index}
             value={tab.title}

@@ -18,8 +18,7 @@ export const JobCard: React.FC<CardProps> = ({
       <Card.Root
         width="320px"
         height="160px"
-        borderRadius="10px"
-        boxShadow="0px 4px 8px rgba(0, 0, 0, 0.1)"
+        className="card-root"
       >
         <Card.Header
          flexDirection="row"
@@ -32,7 +31,7 @@ export const JobCard: React.FC<CardProps> = ({
         <Stack
           align="center"
           direction="row">
-          <Switch.Root>
+          <Switch.Root colorPalette="gray">
             <Switch.HiddenInput />
             <Switch.Control/>
             <Switch.Label />

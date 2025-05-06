@@ -25,7 +25,7 @@ const ActiveCampaigns = () => {
         <Text fontSize="xl" fontWeight="bold">
           Active Campaigns
         </Text>
-        <Link color="ui.primary" fontWeight="medium" href="#" _hover={{ textDecoration: "underline" }} marginRight={16}>
+        <Link fontSize="md" color="ui.primary" fontWeight="medium" href="#" _hover={{ textDecoration: "underline" }} marginRight={16}>
           See all →
         </Link>
       </Flex>
