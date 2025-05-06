@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Box, Text } from "@chakra-ui/react";
+import { Box, Flex, Text } from "@chakra-ui/react";
 import MenuBar from "@/components/Common/MenuBar.tsx";
 import NavBar from "@/components/Common/Navbar.tsx";
+import  CardBase from "@/components/ui/card.tsx";
 {/*This page is created for testing components */}
 export const Route = createFileRoute("/test")({
   component: TestPage,
@@ -32,11 +33,19 @@ function TestPage() {
         >
           <Text fontSize="2xl">Test Page</Text>
         {/*This is for testing */}
-          <Box mt={4}>
-            {Array.from({ length: 40 }).map((_, i) => (
-              <Text key={i}>Line {i + 1}</Text>
-            ))}
-          </Box>
+          <Flex mt={4} display="flex" gap="4" flexWrap="wrap">
+          <CardBase
+  text="Brand Assets"
+  step={1}
+  variant="primary"
+/>
+
+<CardBase
+  text="Brand Assets"
+  step={2}
+  variant="outline"
+/>
+          </Flex>
         </Box>
       </Box>
     </>

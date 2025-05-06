@@ -8,7 +8,7 @@ import { Toaster } from "./toaster";
 
 export function CustomProvider(props: PropsWithChildren) {
   return (
-    <ChakraProvider value={system}>
+    <ChakraProvider value={system} >
       <ColorModeProvider defaultTheme="light">
         {props.children}
       </ColorModeProvider>

@@ -16,11 +16,12 @@ const Menubar = () => {
         alignItems="center"
         borderRadius="18px"
         background="white"
-        py={2}
+                py={2}
         px={4}
         boxShadow="lg"
         marginLeft={8}
-        marginY={2}
+        marginY={8}
+        h={"92%"}
         position="relative"
         animate={{ width: expanded ? 250 : 120 }}
         transition={{ duration: 0.3 }}
@@ -33,8 +34,8 @@ const Menubar = () => {
   icon={expanded ? "/assets/icons/chevrons-left.svg" : "/assets/icons/chevrons-right.svg"}
   alt="Toggle Sidebar"
   onClick={() => setExpanded((prev) => !prev)}
-  bg="turquoise"
-  hoverBg="turquoise"
+  bg="secondary"
+  hoverBg="secondary"
   size={25}
   radius="18px"
 />

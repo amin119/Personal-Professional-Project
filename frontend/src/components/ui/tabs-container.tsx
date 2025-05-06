@@ -20,12 +20,12 @@ const TabsContainer: React.FC<TabsContainerProps> = ({ tabs }) => {
           {tabs.map((tab, index) => (
             <Tabs.Trigger
             _selected={{
-              color: "turquoise",
+              color: "ui.secondary",
               borderBottom: "2px solid",
               boxSizing: "border-box"
             }}
             _hover={{ 
-              color: "turquoise",
+              color: "ui.secondary",
             }}
             key={index}
             value={tab.title}

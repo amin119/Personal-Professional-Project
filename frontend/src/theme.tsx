@@ -10,19 +10,23 @@ export const system = createSystem(defaultConfig, {
       fontSize: "0.875rem",
       margin: 0,
       padding: 0,
-      fontFamily: "'Space Grotesk', sans-serif",
+      fontFamily: "Inter, sans-serif",
     },
     ".main-link": {
       color: "ui.main",
       fontWeight: "bold",
     },
     h1: {
-      fontFamily: "Inter, sans-serif",
       fontWeight: "600",
       fontSize: "4xl",
       lineHeight: "140%",
       color: "ui.primary",
 },
+h2:{
+  fontWeight: "400",
+  fontSize: "3xl",
+  color: "ui.primary",
+}
   },
   theme: {
 
@@ -32,7 +36,7 @@ export const system = createSystem(defaultConfig, {
           main: { value: "#C9C7FF" },
           mauve: { value: "#C9C7FF;" },
           primary:{value:"#1E1E1E"},
-          turquoise: { value: "#7DE2C9" },
+          secondary: { value: "#7DE2C9" },
           orange: { value: "#FFB58F" },
           green: { value: "#C1FF00" },
           grey:{value: "#5E5E5E"},

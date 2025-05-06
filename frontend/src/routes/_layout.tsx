@@ -20,14 +20,18 @@ function Layout() {
   return (
     <Flex direction="column" h="100vh">
       <Navbar />
-      <Flex flex="1" mt="120px"> 
+      <Flex flex="1" mt="120px" overflow="hidden">
         <MenuBar />
-        <Box flex="1" p={4}>
+        <Box
+          flex="1"
+          p={4}
+          overflowY="auto"
+          maxH="calc(100vh - 120px)"
+        >
           <Outlet />
         </Box>
       </Flex>
     </Flex>
   )
 }
-
 export default Layout

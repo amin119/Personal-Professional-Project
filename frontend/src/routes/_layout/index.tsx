@@ -1,7 +1,6 @@
 import { Box, Container, Text } from "@chakra-ui/react"
 import { createFileRoute } from "@tanstack/react-router"
 import  TabsContainer  from "@/components/ui/tabs-container"
-
 import useAuth from "@/hooks/useAuth"
 
 export const Route = createFileRoute("/_layout/")({
@@ -37,6 +36,7 @@ function Dashboard() {
           </Text>
           <Text>Welcome back, nice to see you again!</Text>
           <TabsContainer tabs={tabs} />
+          
                   </Box>
       </Container>
     </>
