@@ -1,21 +1,26 @@
-import { Box, Container, Text } from "@chakra-ui/react"
+import { Box, Container, Flex, Text } from "@chakra-ui/react"
 import  TabsContainer  from "@/components/ui/tabs-container"
 import useAuth from "@/hooks/useAuth"
 import { createFileRoute } from "@tanstack/react-router";
 import Start from "@/components/Dashboard/start"
 import TotalSummary from "@/components/Dashboard/summary"
 import ActiveCampaigns from "@/components/Dashboard/active-compains"
+import Calendar from "@/components/ui/calendar"
 
 export const Route = createFileRoute("/_layout/")({
   component: Dashboard,
 })
 
 const startTabComponent = (
-  <Box p={4} flex={"row"} >
+  <Flex p={2} flex={"col"} >
+
+  <Box p={2} flex={"row"} >
     <Start />
 <TotalSummary/>
 <ActiveCampaigns/>
   </Box>
+  <Calendar/>
+  </Flex>
 );const tabs = [
   {
     title: "Overview",

@@ -14,7 +14,7 @@ interface TabsContainerProps {
  */
 const TabsContainer: React.FC<TabsContainerProps> = ({ tabs }) => {
   return (
-    <Flex minH="100vh" p={4}>
+    <Flex minH="100vh" p={0}>
       <Tabs.Root defaultValue={tabs[0].title} width="full" variant={"line"} colorPalette="teal">
         <Tabs.List gap={4} >
           {tabs.map((tab, index) => (
@@ -29,7 +29,6 @@ const TabsContainer: React.FC<TabsContainerProps> = ({ tabs }) => {
             }}
             key={index}
             value={tab.title}
-            px={4}
             py={2}
             fontFamily="Inter"
             fontSize="16px"

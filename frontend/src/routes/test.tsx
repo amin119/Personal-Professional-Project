@@ -2,20 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Box} from "@chakra-ui/react";  
 import MenuBar from "@/components/Common/MenuBar.tsx";
 import NavBar from "@/components/Common/Navbar.tsx";
-import Start from "@/components/Dashboard/start"
 import TabsContainer from "@/components/ui/tabs-container";
-import TotalSummary from "@/components/Dashboard/summary"
-import ActiveCampaigns from "@/components/Dashboard/active-compains"
-
 {/*This page is created for testing components */}
 export const Route = createFileRoute("/test")({
   component: TestPage,
 });
 const startTabComponent = (
   <Box p={4} flex={"row"} >
-    <Start />
-<TotalSummary/>
-<ActiveCampaigns/>
   </Box>
 );const tabs = [
   {

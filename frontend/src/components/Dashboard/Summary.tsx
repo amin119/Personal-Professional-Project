@@ -31,9 +31,11 @@ const cardData = [
 const colors: Array<"ui.secondary" | "ui.orange" | "ui.main" | "ui.green"> = ["ui.secondary", "ui.orange", "ui.main", "ui.green"];
 
 const TotalSummary = () => (
-  <Flex p={4} direction="column">
+  <Flex p={2} direction="column">
     <h3>Total Summary</h3>
-    <Flex mt={4} gap="4" flexWrap="wrap">
+    <Flex mt={4} gap="4" flexWrap="wrap"
+  justify="center"
+  align="center">
       {cardData.map((card, index) => (
         <CardBase
           key={index}

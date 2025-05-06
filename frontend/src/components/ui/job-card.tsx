@@ -16,7 +16,8 @@ export const JobCard: React.FC<CardProps> = ({
   return (
     <Stack gap="4" direction="column" wrap="wrap"> 
       <Card.Root
-        width="320px"
+        minW="320px"
+        flex="1 1 0"
         height="160px"
         className="card-root"
       >
@@ -31,7 +32,14 @@ export const JobCard: React.FC<CardProps> = ({
         <Stack
           align="center"
           direction="row">
-          <Switch.Root colorPalette="gray">
+          <Switch.Root colorPalette="gray"
+          defaultChecked
+          onCheckedChange={(checked) => {
+            if (!checked) {
+              // TODO: Call backend API to deactivate the job
+              console.log("Job deactivated"); 
+            }
+          }}>
             <Switch.HiddenInput />
             <Switch.Control/>
             <Switch.Label />
