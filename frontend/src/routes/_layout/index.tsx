@@ -1,6 +1,6 @@
-import { Box, Container, Flex, Text } from "@chakra-ui/react"
+import { Box, Container, Flex} from "@chakra-ui/react"
 import  TabsContainer  from "@/components/ui/tabs-container"
-import useAuth from "@/hooks/useAuth"
+//import useAuth from "@/hooks/useAuth"
 import { createFileRoute } from "@tanstack/react-router";
 import Start from "@/components/Dashboard/start"
 import TotalSummary from "@/components/Dashboard/summary"
@@ -29,17 +29,17 @@ const startTabComponent = (
 
 
 function Dashboard() {
-  const { user: currentUser } = useAuth()
+  //const { user: currentUser } = useAuth()
 
   return (
     <>
-      <Container maxW="full">
-        <Box pt={12} m={4}>
-          <h1 >Dashboard</h1>
+      <Container maxW="full" p={1} m={0} >
+                <Box pt={12} m={4}>
+         {/* <h1 >Dashboard</h1>
           <Text fontSize="2xl" truncate maxW="sm">
             Hi, {currentUser?.full_name || currentUser?.email} 👋🏼
           </Text>
-          <Text>Welcome back, nice to see you again!</Text>
+          <Text>Welcome back, nice to see you again!</Text>*/}
           
           <TabsContainer tabs={tabs} />
           

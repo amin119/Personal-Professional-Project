@@ -16,7 +16,7 @@ export const JobCard: React.FC<CardProps> = ({
   return (
     <Stack gap="4" direction="column" wrap="wrap"> 
       <Card.Root
-        minW="320px"
+        minW="290px"
         flex="1 1 0"
         height="160px"
         className="card-root"

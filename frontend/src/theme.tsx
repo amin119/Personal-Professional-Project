@@ -33,6 +33,11 @@ export const system = createSystem(defaultConfig, {
       fontSize: "xl",
       color: "ui.primary",
     },
+    h4: {
+      fontWeight: "bold",
+      fontSize: "md",
+      color: "ui.primary",
+    },
     ".card-root": {
     borderRadius: "10px",
     transition: "all 0.2s ease-in-out",
