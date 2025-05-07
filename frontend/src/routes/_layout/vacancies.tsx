@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Box, Container} from "@chakra-ui/react";  
+import { Box, Container} from "@chakra-ui/react";
+import CandidatesTab from "@/components//Vacancies/CandidatesTab";
 import TabsContainer from "@/components/ui/tabs-container";
+
 export const Route = createFileRoute("/_layout/vacancies")({
   component: Vacancies,
 })
 const startTabComponent = (
   <Box display="flex" flexDirection="row" justifyContent={"center"} gap={1} flexWrap="wrap">
+<CandidatesTab /> 
   </Box>
 );
 const tabs = [

@@ -1,7 +1,7 @@
 import { IoFilterSharp } from "react-icons/io5";
 import { IoClose } from "react-icons/io5";
 import { useCheckboxGroup, Box, Text,  HStack } from "@chakra-ui/react";
-import CustomButton from "@/components/ui/button-with-icon";
+import CustomButton from "../ui/button-with-icon";
 import {
   MenuRoot,
   MenuTrigger,
