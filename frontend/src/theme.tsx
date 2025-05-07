@@ -5,6 +5,7 @@ export const system = createSystem(defaultConfig, {
   globalCss: {
     html: {
       fontSize: "16px",
+      backgroundColor: "ui.bg",
     },
     body: {
       fontSize: "sm",
@@ -55,6 +56,7 @@ export const system = createSystem(defaultConfig, {
         ui: {
           main: { value: "#C9C7FF" },
           mauve: { value: "#C9C7FF" },
+          bg: { value: "rgb(179,179,179,0.1)" },
           primary: { value: "#1E1E1E" },
           secondary: { value: "#7DE2C9" },
           orange: { value: "#FFB58F" },

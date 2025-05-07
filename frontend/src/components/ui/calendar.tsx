@@ -66,11 +66,11 @@ import {
     )
   
     return (
-      <Box p={4} fontSize="sm" fontFamily="menu" className="card-root" _hover={
+      <Box p={4} fontSize="sm" fontFamily="menu" className="card-root" bg={"white"} _hover={
            { transform: "none",
             boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.1)",
       }}>
-        <Flex direction="column" maxW="3xl" w="100%" mx="auto" gap={2}>
+        <Flex direction="column" maxW="3xl" w="100%" mx="auto" gap={2} >
           <Box flex="1">
             <Flex justify="space-between" align="center" mb={4}>
               <Heading size="md" fontFamily="menu" fontWeight="normal">
