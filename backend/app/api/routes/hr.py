@@ -1,0 +1,104 @@
+from typing import List, Optional
+from app.models import ApplicationStatus, Candidate, Message, Interview
+from fastapi import APIRouter, Depends, HTTPException
+from sqlmodel import Session, select
+from app.api.deps import CurrentUser, SessionDep, get_db
+import uuid
+from datetime import datetime
+from app.utils import (
+    generate_application_hired_email,
+    generate_application_rejected_email,
+    generate_interview_scheduled_email,
+    generate_additional_interview_requested_email,
+    send_email
+)
+from app.models import Candidate, ApplicationStatus
+
+router = APIRouter(prefix="/hr", tags=["hr"])
+
+
+@router.put("/update-status/{candidate_id}")
+def update_candidate_status(
+    candidate_id: uuid.UUID, 
+    new_status: str, 
+    session: SessionDep,
+    current_user: CurrentUser
+):
+    candidate = session.get(Candidate, candidate_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+
+    # Validate status
+    if new_status not in ApplicationStatus.__members__.values():
+        raise HTTPException(status_code=400, detail="Invalid status value.")
+
+    # Update status
+    candidate.status = new_status
+    candidate.is_approved = False 
+    session.add(candidate)
+    session.commit()
+    
+    return Message(message="Candidate status approved")
+
+
+@router.put("/approve-status/{candidate_id}")
+def approve_candidate_status(
+    candidate_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser
+):
+    candidate = session.get(Candidate, candidate_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+
+    if not candidate.status:
+        raise HTTPException(status_code=400, detail="Candidate status must be set before approval.")
+
+    candidate.is_approved = True
+    session.add(candidate)
+    session.commit()
+
+    return Message(message="Candidate status has been approved.")
+
+@router.post("/send-approval-email/{candidate_id}")
+def send_approval_email(candidate_id: uuid.UUID, db: Session = Depends(get_db)):
+    
+    statement = select(Candidate).where(Candidate.id == candidate_id)
+    result = db.exec(statement)
+    candidate = result.one_or_none()
+    
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+
+    email_data = None
+
+    if candidate.status == ApplicationStatus.HIRED:
+        email_data = generate_application_hired_email(
+            email_to=candidate.email,
+            candidate_name=candidate.name
+        )
+    elif candidate.status == ApplicationStatus.REJECTED:
+        email_data = generate_application_rejected_email(
+            email_to=candidate.email,
+            candidate_name=candidate.name
+        )
+    elif candidate.status == ApplicationStatus.INTERVIEW_SCHEDULED:
+        email_data = generate_interview_scheduled_email(
+            email_to=candidate.email,
+            candidate_name=candidate.name
+        )
+    elif candidate.status == ApplicationStatus.ADDITIONAL_INTERVIEW_REQUESTED:
+        email_data = generate_additional_interview_requested_email(
+            email_to=candidate.email,
+            candidate_name=candidate.name
+        )
+
+    if email_data:
+        send_email(
+            email_to=candidate.email,
+            subject=email_data.subject,
+            html_content=email_data.html_content,
+        )
+        return {"message": "Email sent successfully"}
+
+    raise HTTPException(status_code=400, detail="Invalid status or email data could not be generated.")

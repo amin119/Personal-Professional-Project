@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+    <title> Congratulations!</title>
+    <style>
+        .congrats { color: #27ae60; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="congrats">Congratulations!</h2>
+        <p>Dear {{ candidate_name }},</p>
+        <p>We are delighted to offer you the position of <strong>{{ job_title }}</strong> at {{ company_name }}!</p>
+        
+        <h3>Next Steps:</h3>
+        <ol>
+            <li>Complete onboarding documents by {{ deadline }}</li>
+            <li>Attend orientation on {{ start_date }}</li>
+            {% if next_steps %}<li>{{ next_steps }}</li>{% endif %}
+        </ol>
+        
+        <p>
+            <a href="{{ onboarding_portal }}" class="button">Access Onboarding Portal</a>
+            <a href="{{ signed_documents }}" class="button">View Documents</a>
+        </p>
+        
+        <p>We're excited to have you join our team!</p>
+        <p>Best regards,</p>
+    </div>
+</body>
+</html>
