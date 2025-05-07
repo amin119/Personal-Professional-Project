@@ -147,6 +147,7 @@ class ApplicationStatus(str, Enum):
     HIRED = "hired"
 
 class InterviewStatus(str, Enum):
+    PENDING = "pending"
     SCHEDULED = "scheduled"
     RESCHEDULED = "rescheduled"
     CANCELLED = "cancelled"
@@ -163,7 +164,7 @@ class InterviewBase(SQLModel):
     scheduled_date: datetime
     location: str
     interview_type: str = Field(default=InterviewType.INITIAL)
-
+    interview_status: str = Field(default=InterviewStatus.PENDING)
     interview_round: int = Field(default=1)  # 1 for first, 2 for second, etc.
     notes: Optional[str] = None
     invitation_sent: bool = Field(default=False)
@@ -177,7 +178,7 @@ class Interview(InterviewBase, table=True):
     candidate: Optional["Candidate"] = Relationship(back_populates="interviews")
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)
-    
+
 class InterviewRead(InterviewBase):
     id: uuid.UUID
     candidate_id: uuid.UUID

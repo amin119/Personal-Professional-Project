@@ -16,7 +16,6 @@ from app.models import Candidate, ApplicationStatus
 
 router = APIRouter(prefix="/hr", tags=["hr"])
 
-
 @router.put("/update-status/{candidate_id}")
 def update_candidate_status(
     candidate_id: uuid.UUID, 
@@ -41,7 +40,6 @@ def update_candidate_status(
     session.commit()
     
     return Message(message="Candidate status approved")
-
 
 @router.put("/approve-status/{candidate_id}")
 def approve_candidate_status(
@@ -113,3 +111,7 @@ def send_approval_email(candidate_id: uuid.UUID, db: Session = Depends(get_db)):
 
 
     raise HTTPException(status_code=400, detail="Invalid status or email data could not be generated.")
+
+
+
+
