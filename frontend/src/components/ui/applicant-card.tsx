@@ -83,7 +83,7 @@ import {
   
     return (
       <Stack gap="4" direction="column" wrap="wrap">
-        <Card.Root maxW={"260px"} flex="1 1 0" height="auto" className="card-root">
+        <Card.Root maxW={"240px"} flex="1 1 0" height="auto" className="card-root">
           <Card.Body p={4}>
             <Stack direction="column">
               <Flex direction="row" align="center" mb={2}>

@@ -4,7 +4,7 @@ import React from "react";
 interface CardProps {
   title: string;
   number?: number; // Use lowercase 'number' type
-  color?: "ui.secondary" | "ui.main" | "ui.orange" | "ui.green";
+  color?: "ui.secondary" | "ui.main" | "ui.orange" | "ui.green"| "ui.primary";
   children?: React.ReactNode;
 }
 
@@ -17,12 +17,13 @@ export const TitleCard: React.FC<CardProps> = ({
 }) => {
   return (
     <Box
-      w="255px"
+      w="240px"
       h="52px"
       flexShrink={0}
       className="card-root"
       _hover={{
         transform: "translateY(0px)",
+        boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.1)",
       }}
       display="flex"
       justifyContent="space-between"
@@ -30,7 +31,6 @@ export const TitleCard: React.FC<CardProps> = ({
       borderRadius="6px"
       borderTop="8px solid"
       borderTopColor={color}
-      bg="#FFF"
       px={4}
       {...rest}
     >
