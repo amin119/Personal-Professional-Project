@@ -63,7 +63,7 @@ function AuthLayout() {
           </Text>
           <br />
           <Image src="/assets/images/rect.png" />
-          <Text fontSize="md" mb={6}>
+          <Text fontSize="md" mx={7} mb={6}>
             {isSignUp
               ? "Welcome back! Sign in to get things rolling and make the most of your day."
               : "Welcome! Enter your personal information and start the journey with us."}
