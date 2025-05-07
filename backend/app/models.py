@@ -203,6 +203,7 @@ class Candidate(CandidateBase, table=True):
     status: str = Field(default=ApplicationStatus.APPLIED)
     interviews: list["Interview"] = Relationship(back_populates="candidate")  
     is_approved : bool = Field(default=False)
+    email_sent : bool = Field(default=False)
 
 class Candidates(SQLModel):
     data: list[Candidate]
@@ -220,3 +221,4 @@ class CandidateUpdate(SQLModel):
     phone_number: str = Field(default=None, max_length=30)
     status: str | None = None
     is_approved : bool | None = None
+    email_sent : bool = Field(default=False)

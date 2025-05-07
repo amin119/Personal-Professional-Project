@@ -35,6 +35,8 @@ def update_candidate_status(
     # Update status
     candidate.status = new_status
     candidate.is_approved = False 
+    candidate.email_sent = False
+
     session.add(candidate)
     session.commit()
     
@@ -70,6 +72,9 @@ def send_approval_email(candidate_id: uuid.UUID, db: Session = Depends(get_db)):
     if not candidate:
         raise HTTPException(status_code=404, detail="Candidate not found")
 
+    if not candidate.is_approved:
+        raise HTTPException(status_code=400, detail="Hr director has not approved candidate status yet.")
+    
     email_data = None
 
     if candidate.status == ApplicationStatus.HIRED:
@@ -99,6 +104,12 @@ def send_approval_email(candidate_id: uuid.UUID, db: Session = Depends(get_db)):
             subject=email_data.subject,
             html_content=email_data.html_content,
         )
+        
+        # Update email_sent status
+        candidate.email_sent = True
+        db.add(candidate)
+        db.commit()
         return {"message": "Email sent successfully"}
+
 
     raise HTTPException(status_code=400, detail="Invalid status or email data could not be generated.")
