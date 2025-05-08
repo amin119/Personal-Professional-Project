@@ -1,4 +1,5 @@
 from datetime import datetime
+from enum import Enum, StrEnum
 from typing import Optional
 import uuid
 
@@ -115,18 +116,93 @@ class NewPassword(SQLModel):
     new_password: str = Field(min_length=8, max_length=40)
 
 
-###############Model Candidate##########""""""
+##############Model Resume#######################
 
+class ResumeBase(SQLModel):
+    file_type: str = Field(max_length=50)
+    file_path: str = Field(default=None, max_length=255)
+    upload_date: datetime = Field(default_factory=datetime.now)
+
+class Resume(ResumeBase, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    candidate_id: uuid.UUID = Field(foreign_key="candidate.id",ondelete="CASCADE")
+    candidate: Optional["Candidate"] = Relationship(back_populates="resumes")
+
+class ResumeCreate(ResumeBase):
+    candidate_id: uuid.UUID
+
+class ResumeRead(ResumeBase):
+    id: uuid.UUID
+    candidate_id: uuid.UUID
+    
+    
+#################################################Interview model#################################################
+   
+class ApplicationStatus(str, Enum):
+    applied = "applied"
+    APPLIED = "applied"
+    INTERVIEW_SCHEDULED = "interview_scheduled"
+    ADDITIONAL_INTERVIEW_REQUESTED = "additional_interview_requested"
+    REJECTED = "rejected"
+    HIRED = "hired"
+
+class InterviewStatus(str, Enum):
+    SCHEDULED = "scheduled"
+    RESCHEDULED = "rescheduled"
+    CANCELLED = "cancelled"
+    COMPLETED = "completed"
+
+class InterviewType(str, Enum):
+    INITIAL = "initial"
+    TECHNICAL = "technical"
+    HR = "hr"
+    FINAL = "final"
+    OTHER = "other"   
+   
+class InterviewBase(SQLModel):
+    scheduled_date: datetime
+    location: str
+    interview_type: str = Field(default=InterviewType.INITIAL)
+
+    interview_round: int = Field(default=1)  # 1 for first, 2 for second, etc.
+    notes: Optional[str] = None
+    invitation_sent: bool = Field(default=False)
+    
+class InterviewCreate(InterviewBase):
+    candidate_id: uuid.UUID
+
+class Interview(InterviewBase, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    candidate_id: uuid.UUID = Field(foreign_key="candidate.id", ondelete="CASCADE")
+    candidate: Optional["Candidate"] = Relationship(back_populates="interviews")
+    created_at: datetime = Field(default_factory=datetime.now)
+    updated_at: datetime = Field(default_factory=datetime.now)
+    
+class InterviewRead(InterviewBase):
+    id: uuid.UUID
+    candidate_id: uuid.UUID
+    candidate: Optional["CandidateRead"] = None  
+
+class InterviewUpdate(SQLModel):
+    scheduled_date: Optional[datetime] = None
+    location: Optional[str] = None
+    interview_type: Optional[str] = None
+    notes: Optional[str] = None
+    invitation_sent: Optional[bool] = None
+         
+###############Model Candidate##########""""""
 
 class CandidateBase(SQLModel):
     name: str = Field(max_length=255)
     email: str = Field(max_length=255, unique=True, index=True)
     phone_number: str = Field(max_length=30)
 
-
 class Candidate(CandidateBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     resumes: list["Resume"] = Relationship(back_populates="candidate")
+    status: str = Field(default=ApplicationStatus.APPLIED)
+    interviews: list["Interview"] = Relationship(back_populates="candidate")  
+    is_approved : bool = Field(default=False)
 
 class Candidates(SQLModel):
     data: list[Candidate]
@@ -135,35 +211,12 @@ class Candidates(SQLModel):
 class CandidateCreate(CandidateBase):
     pass
 
-
 class CandidateRead(CandidateBase):
     id: uuid.UUID
-
 
 class CandidateUpdate(SQLModel):
     name: str = Field(default=None, max_length=255)
     email: str = Field(default=None, max_length=255)
     phone_number: str = Field(default=None, max_length=30)
-
-
-##############Model Resume#######################
-
-class ResumeBase(SQLModel):
-    file_type: str = Field(max_length=50)
-    file_path: str = Field(default=None, max_length=255)
-    upload_date: datetime = Field(default_factory=datetime.now)
-
-
-class Resume(ResumeBase, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    candidate_id: uuid.UUID = Field(foreign_key="candidate.id",ondelete="CASCADE")
-    candidate: Optional["Candidate"] = Relationship(back_populates="resumes")
-
-
-class ResumeCreate(ResumeBase):
-    candidate_id: uuid.UUID
-
-
-class ResumeRead(ResumeBase):
-    id: uuid.UUID
-    candidate_id: uuid.UUID
+    status: str | None = None
+    is_approved : bool | None = None

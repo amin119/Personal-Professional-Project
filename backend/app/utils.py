@@ -21,14 +21,12 @@ class EmailData:
     html_content: str
     subject: str
 
-
 def render_email_template(*, template_name: str, context: dict[str, Any]) -> str:
     template_str = (
         Path(__file__).parent / "email-templates" / "build" / template_name
     ).read_text()
     html_content = Template(template_str).render(context)
     return html_content
-
 
 def send_email(
     *,
@@ -53,7 +51,6 @@ def send_email(
         smtp_options["password"] = settings.SMTP_PASSWORD
     response = message.send(to=email_to, smtp=smtp_options)
     logger.info(f"send email result: {response}")
-
 
 def generate_test_email(email_to: str) -> EmailData:
     project_name = settings.PROJECT_NAME
@@ -81,7 +78,6 @@ def generate_reset_password_email(email_to: str, email: str, token: str) -> Emai
     )
     return EmailData(html_content=html_content, subject=subject)
 
-
 def generate_new_account_email(
     email_to: str, username: str, password: str
 ) -> EmailData:
@@ -99,7 +95,6 @@ def generate_new_account_email(
     )
     return EmailData(html_content=html_content, subject=subject)
 
-
 def generate_password_reset_token(email: str) -> str:
     delta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
     now = datetime.now(timezone.utc)
@@ -112,7 +107,6 @@ def generate_password_reset_token(email: str) -> str:
     )
     return encoded_jwt
 
-
 def verify_password_reset_token(token: str) -> str | None:
     try:
         decoded_token = jwt.decode(
@@ -121,3 +115,44 @@ def verify_password_reset_token(token: str) -> str | None:
         return str(decoded_token["sub"])
     except InvalidTokenError:
         return None
+
+
+
+##################################################### Application status updates and Interview Emails #####################################################
+
+def generate_application_hired_email(email_to: str, candidate_name: str) -> EmailData:
+    subject = f"You're Hired!"
+    html_content = render_email_template(
+        template_name="application_hired.html",
+        context={"candidate_name": candidate_name}
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+def generate_application_rejected_email(email_to: str, candidate_name: str) -> EmailData:
+    subject = "Application Status Update"
+    html_content = render_email_template(
+        template_name="application_rejected.html",
+        context={"candidate_name": candidate_name}
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+def generate_interview_scheduled_email(email_to: str, candidate_name: str) -> EmailData:
+    subject = " Interview Scheduled"
+    html_content = render_email_template(
+        template_name="interview_scheduled.html",
+        context={
+            "candidate_name": candidate_name,
+        
+        }
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+def generate_additional_interview_requested_email(email_to: str, candidate_name: str) -> EmailData:
+    subject = f"{settings.PROJECT_NAME} - Additional Interview Round "
+    html_content = render_email_template(
+        template_name="additional_interview_requested.html",
+        context={
+            "candidate_name": candidate_name,
+        }
+    )
+    return EmailData(html_content=html_content, subject=subject)
