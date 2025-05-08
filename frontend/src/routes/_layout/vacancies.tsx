@@ -2,12 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Box,Flex} from "@chakra-ui/react";
 import CandidatesTab from "@/components//Vacancies/CandidatesTab";
 import TabsContainer from "@/components/ui/tabs-container";
- 
+
+
 const tabs2 = [
   {
     title: "TableForm",
     component: <div>TableForm</div>,
-    
   },
   {
     title: "Pipeline",
