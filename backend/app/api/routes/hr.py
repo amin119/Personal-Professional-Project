@@ -85,16 +85,17 @@ def send_approval_email(candidate_id: uuid.UUID, db: Session = Depends(get_db)):
             email_to=candidate.email,
             candidate_name=candidate.name
         )
-    elif candidate.status == ApplicationStatus.INTERVIEW_SCHEDULED:
-        email_data = generate_interview_scheduled_email(
-            email_to=candidate.email,
-            candidate_name=candidate.name
-        )
-    elif candidate.status == ApplicationStatus.ADDITIONAL_INTERVIEW_REQUESTED:
-        email_data = generate_additional_interview_requested_email(
-            email_to=candidate.email,
-            candidate_name=candidate.name
-        )
+        
+    # elif candidate.status == ApplicationStatus.INTERVIEW_SCHEDULED:
+    #     email_data = generate_interview_scheduled_email(
+    #         email_to=candidate.email,
+    #         candidate_name=candidate.name
+    #     )
+    # elif candidate.status == ApplicationStatus.ADDITIONAL_INTERVIEW_REQUESTED:
+    #     email_data = generate_additional_interview_requested_email(
+    #         email_to=candidate.email,
+    #         candidate_name=candidate.name
+    #     )
 
     if email_data:
         send_email(
@@ -108,7 +109,6 @@ def send_approval_email(candidate_id: uuid.UUID, db: Session = Depends(get_db)):
         db.add(candidate)
         db.commit()
         return {"message": "Email sent successfully"}
-
 
     raise HTTPException(status_code=400, detail="Invalid status or email data could not be generated.")
 

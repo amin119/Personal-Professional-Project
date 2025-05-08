@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from app.models import Interview, InterviewMode
 import emails  # type: ignore
 import jwt
 from jinja2 import Template
@@ -136,23 +137,78 @@ def generate_application_rejected_email(email_to: str, candidate_name: str) -> E
     )
     return EmailData(html_content=html_content, subject=subject)
 
-def generate_interview_scheduled_email(email_to: str, candidate_name: str) -> EmailData:
-    subject = " Interview Scheduled"
+# def generate_interview_scheduled_email(email_to: str, candidate_name: str) -> EmailData:
+#     subject = "Interview Scheduled"
+#     html_content = render_email_template(
+#         template_name="interview_scheduled.html",
+#         context={"candidate_name": candidate_name}
+#     )
+#     return EmailData(html_content=html_content, subject=subject)
+
+# def generate_interview_cancelled_email(email_to: str, candidate_name: str) -> EmailData:
+#     subject = "Interview Cancelled"
+#     html_content = render_email_template(
+#         template_name="interview_cancelled.html",
+#         context={"candidate_name": candidate_name}
+#     )
+#     return EmailData(html_content=html_content, subject=subject)
+
+# def generate_interview_rescheduled_email(email_to: str, candidate_name: str) -> EmailData:
+    subject = "Interview Rescheduled"
+    html_content = render_email_template(
+        template_name="interview_rescheduled.html",
+        context={"candidate_name": candidate_name}
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+
+def generate_interview_scheduled_email(email_to: str, candidate_name: str, interview: Interview) -> EmailData:
+    subject = "Interview Scheduled"
     html_content = render_email_template(
         template_name="interview_scheduled.html",
         context={
             "candidate_name": candidate_name,
-        
+            "interview_type": interview.interview_type,
+            "interview_mode": interview.interview_mode,
+            "start_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "duration": interview.duration,
+            "location": interview.location if interview.interview_mode == InterviewMode.IN_PERSON else "Online",
+            "zoom_join_url": interview.zoom_join_url if interview.interview_mode == InterviewMode.ONLINE else None,
+            "interview_round": interview.interview_round,
+            "notes": interview.notes
         }
     )
     return EmailData(html_content=html_content, subject=subject)
 
-def generate_additional_interview_requested_email(email_to: str, candidate_name: str) -> EmailData:
-    subject = f"{settings.PROJECT_NAME} - Additional Interview Round "
+
+def generate_interview_cancelled_email(email_to: str, candidate_name: str, interview: Interview) -> EmailData:
+    subject = "Interview Cancelled"
     html_content = render_email_template(
-        template_name="additional_interview_requested.html",
+        template_name="interview_cancelled.html",
         context={
             "candidate_name": candidate_name,
+            "interview_type": interview.interview_type,
+            "interview_round": interview.interview_round,
+            "previous_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M")
+        }
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+
+def generate_interview_rescheduled_email(email_to: str, candidate_name: str, interview: Interview) -> EmailData:
+    subject = "Interview Rescheduled"
+    html_content = render_email_template(
+        template_name="interview_rescheduled.html",
+        context={
+            "candidate_name": candidate_name,
+            "interview_type": interview.interview_type,
+            "interview_mode": interview.interview_mode,
+            "new_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "duration": interview.duration,
+            "location": interview.location if interview.interview_mode == InterviewMode.IN_PERSON else "Online",
+            "zoom_join_url": interview.zoom_join_url if interview.interview_mode == InterviewMode.ONLINE else None,
+            "interview_round": interview.interview_round,
+            "notes": interview.notes
         }
     )
     return EmailData(html_content=html_content, subject=subject)
