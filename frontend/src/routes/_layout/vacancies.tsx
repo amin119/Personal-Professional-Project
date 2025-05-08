@@ -1,15 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Box, Container} from "@chakra-ui/react";
+import { Box,Flex} from "@chakra-ui/react";
 import CandidatesTab from "@/components//Vacancies/CandidatesTab";
 import TabsContainer from "@/components/ui/tabs-container";
+ 
+const tabs2 = [
+  {
+    title: "TableForm",
+    component: <div>TableForm</div>,
+    
+  },
+  {
+    title: "Pipeline",
+    component: <Box display="flex" flexDirection="column" gap={4} p={2}>
+    <CandidatesTab />
+         </Box>
+  },
+];
 
 export const Route = createFileRoute("/_layout/vacancies")({
   component: Vacancies,
 })
 const startTabComponent = (
-  <Box display="flex" flexDirection="row" justifyContent={"center"} gap={1} flexWrap="wrap">
-<CandidatesTab /> 
-  </Box>
+   
+  <Box display="flex" flexDirection="column" w="100%" h="100%">
+  <TabsContainer type="included" tabs={tabs2} />
+</Box>
+
 );
 const tabs = [
   {
@@ -20,13 +36,12 @@ const tabs = [
 function Vacancies() {
   return (
     <>
-             <Container maxW="full" p={1} m={0} >
-                <Box pt={12} m={4}>
-          <TabsContainer tabs={tabs} />
-          
+<Flex direction="column" w="100vw" h="100vh" p={0} m={0}>
+  <Box flex="1" pt={12} m={4} w="100%" h="100%">
+    <TabsContainer tabs={tabs} />
+  </Box>
+</Flex>
 
-                  </Box>
-      </Container>
 
     </>
   );

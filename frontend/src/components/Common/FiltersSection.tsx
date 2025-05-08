@@ -11,14 +11,19 @@ import {
 } from "../ui/menu";
 
 "use client";
+//TODO : Filters logic to implement
 
-export default function FiltersSection() {
+interface FilterItem {
+  title: string;
+  value: string;
+}
+
+interface FiltersSectionProps {
+  items: FilterItem[];
+}
+
+export default function FiltersSection({ items }: FiltersSectionProps) {
   const group = useCheckboxGroup({ defaultValue: ["All Candidates"] });
-  const items = [
-    { title: "All Candidates", value: "All Candidates" },
-    { title: "Filter1", value: "Filter1" },
-    { title: "Filter2", value: "Filter2" },
-  ];
 
   return (
     <Box display={"flex"} justifyContent={"center"} alignItems={"center"} gap={2} fontFamily={"menu"}>

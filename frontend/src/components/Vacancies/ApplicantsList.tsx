@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Box, Spinner, Text, VStack } from "@chakra-ui/react";
 import TitleCard from "../ui/title-card";
 import ApplicantCard from "../ui/applicant-card";
-import React from "react";
 interface Applicant {
   id: string;
 }
@@ -35,6 +34,7 @@ export default function ApplicantsList({ color, title, number }: ApplicantsListP
                 { id: "2" },
                 { id: "3" },
               ];
+              
         setApplicants(mockData);
       } catch (err: any) {
         setError(err.message);

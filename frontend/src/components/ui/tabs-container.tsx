@@ -7,16 +7,17 @@ type TabType = {
 
 interface TabsContainerProps {
   tabs: TabType[];
+  type ?: string ;
 }
 
 /**
  * @param {Array} tabs - An array of tabs: { title: string, component: React.ReactNode }
  */
-const TabsContainer: React.FC<TabsContainerProps> = ({ tabs }) => {
+const TabsContainer: React.FC<TabsContainerProps> = ({ tabs ,type= "standard" }) => {
   return (
     <Flex minH="100vh" p={0}>
-      <Tabs.Root defaultValue={tabs[0].title} width="full" variant={"line"} colorPalette="teal" p={0}>
-        <Tabs.List gap={4} >
+      <Tabs.Root defaultValue={tabs[0].title} variant={type!="standard" ? "plain" : "line"} width="full" colorPalette={"teal"} p={0}>
+        <Tabs.List gap={4} justifyItems={type!="standard" ? "left" : "right"}>
           {tabs.map((tab, index) => (
             <Tabs.Trigger
             _selected={{
