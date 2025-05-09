@@ -16,7 +16,11 @@ const cardData = [
 {
   text  : "Product Manager",
   applicants: 12,
-}
+},
+{
+  text: "UX Designer",
+  applicants: 15,
+},
 ];
 
 const colors: Array<"ui.secondary" | "ui.orange" | "ui.main" | "ui.green"> = ["ui.secondary", "ui.orange", "ui.main", "ui.green"];
@@ -33,9 +37,7 @@ const ActiveCampaigns = () => {
         </Link>
       </Flex>
 
-      <Flex mt={4} gap="4" flexWrap="wrap"
-  justify="center"
-  align="center">
+      <Flex mt={4} gap="4" flexWrap="wrap">
         {cardData.map((card, index) => (
           <JobCard
             key={index}

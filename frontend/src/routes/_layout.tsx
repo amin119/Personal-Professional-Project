@@ -24,7 +24,6 @@ function Layout() {
         <MenuBar />
         <Box
           flex="1"
-          p={4}
           overflowY="auto"
           maxH="calc(100vh - 120px)"
         >

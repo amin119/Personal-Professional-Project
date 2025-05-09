@@ -19,7 +19,7 @@ const Menubar = () => {
                 py={2}
         px={4}
         boxShadow="lg"
-        marginLeft={8}
+        marginLeft={6}
         marginY={4}
         h={"95%"}
         position="relative"

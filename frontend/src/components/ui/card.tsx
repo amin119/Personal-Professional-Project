@@ -29,9 +29,9 @@ export const CardBase: React.FC<CardBaseProps> = ({
     <Stack gap="4" direction="column" wrap="wrap" >
      <Card.Root
 
-    minW="300px"
-    maxW={"350"}
-        flex="1 350px 0"
+    minW="280px"
+    maxW={"340"}
+        flex="1 1 0"
   height={icon ? "145px" : "88px"}
   backgroundColor={isPrimary(variant) ? "white" : color}
   className="card-root"
@@ -76,7 +76,7 @@ export const CardBase: React.FC<CardBaseProps> = ({
   ) : (
     <Stack direction="column" wrap="wrap">
       <Card.Root
-        minW="240px"
+        minW="214px"
         flex="1 1 0"
         backgroundColor={isPrimary(variant) ? "white" : color}
         className="card-root"
