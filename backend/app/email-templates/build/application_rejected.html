@@ -1,21 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Application Status Update</title>
+  <meta charset="UTF-8">
+  <title>Application Status Update</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f5f7fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+    }
+    .email-wrapper {
+      max-width: 640px;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+    .email-header {
+      background: #f5f5f5;
+      padding: 32px;
+      text-align: center;
+    }
+    .email-header h1 {
+      font-size: 24px;
+      margin: 0;
+      color: #444;
+    }
+    .email-body {
+      padding: 32px;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+    .email-body strong {
+      color: #333;
+    }
+    .highlight-box {
+      background-color: #fffaf0;
+      border-left: 4px solid #f59e0b;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 24px 0;
+    }
+    .email-footer {
+      background-color: #f0f2f5;
+      padding: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+    }
+  </style>
 </head>
 <body>
-    <h2>Application Status Update</h2>
-    <p>Dear {{ candidate_name }},</p>
-    <p>We regret to inform you that your application for the position has been unsuccessful. We appreciate the time and effort you put into your interview process.</p>
+  <div class="email-wrapper">
+    <div class="email-header">
+      <h1>Application Status Update</h1>
+    </div>
+    <div class="email-body">
+      <p>Dear <strong>{{ candidate_name }}</strong>,</p>
 
-    <h3>Interview Feedback:</h3>
-    <p>Unfortunately, we are unable to move forward with your application at this time.</p>
+      <p>Thank you again for your interest in the <strong>{{ job_title }}</strong> role at <strong>{{ company_name }}</strong>.</p>
 
-    <p>We will keep your resume on file for future opportunities. Thank you for your interest in our company, and we wish you all the best in your job search.</p>
+      <p>After careful consideration, we regret to inform you that we won&rsquo;t be moving forward with your application at this time.</p>
 
-    <p>Best regards,<br>
-    The Recruitment Team</p>
+      <p>We truly appreciate the time, effort, and passion you shared throughout the process. Please find our brief feedback below:</p>
+
+      <div class="highlight-box">
+        <strong>Interview Feedback:</strong> Unfortunately, we are unable to move forward with your application at this time.
+      </div>
+
+      {% if important_info %}
+      <div class="highlight-box" style="background-color: #eef2ff; border-left-color: #4f46e5;">
+        <strong>Additional Information:</strong> {{ important_info }}
+      </div>
+      {% endif %}
+
+      <p>We will keep your profile on file and may reach out should another opportunity arise that better fits your background.</p>
+
+      <p>We wish you continued success in your career journey.</p>
+
+      <p>Warm regards,<br>The Recruitment Team</p>
+    </div>
+    <div class="email-footer">
+      &copy; {{ current_year }} Human Innovations. All rights reserved.
+    </div>
+  </div>
 </body>
 </html>

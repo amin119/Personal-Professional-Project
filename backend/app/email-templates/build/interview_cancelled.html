@@ -1,37 +1,104 @@
-<!doctype html>
-<html>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-    <title>{{ project_name }} - Interview Cancelled</title>
-    <style type="text/css">
-        body { margin: 0; padding: 0; font-family: Arial, sans-serif; line-height: 1.6; }
-        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background-color: #f8f9fa; padding: 20px; text-align: center; }
-        .content { padding: 20px; background-color: #ffffff; }
-        .footer { background-color: #f8f9fa; padding: 20px; text-align: center; font-size: 12px; }
-        .button { background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; }
-        .details { margin: 20px 0; border-left: 4px solid #4CAF50; padding-left: 15px; }
-      </style>
+  <meta http-equiv="email-body-Type" email-body="text/html; charset=utf-8" />
+  <meta name="viewport" email-body="width=device-width, initial-scale=1.0" />
+  <title>Interview Cancelled</title>
+  <style type="text/css">
+body {
+      margin: 0;
+      padding: 0;
+      background-color: #f5f7fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+}
+
+.email-wrapper {
+      max-width: 640px;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+}
+
+.email-body {
+      padding: 32px;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+.email-footer {
+      background-color: #f0f2f5;
+      padding: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+}
+.header {
+  background-color: #ffe8e6; /* soft red background */
+  padding: 20px;
+  text-align: center;
+  border-bottom: 2px solid #c62828; /* deep red border */
+}
+
+.header h1 {
+      font-size: 26px;
+      margin: 0;
+      color: #0d0c2a;
+    }
+
+.details {
+  margin: 20px 0;
+  border-left: 4px solid #c62828;
+  padding-left: 15px;
+  background-color: #fff0f0;
+  border-radius: 4px;
+}
+
+
+p strong {
+  color: #b71c1c;
+}
+
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1 class="header">{{ project_name }}</h1>
-        <h2>Interview Cancellation</h2>
-        <p>Dear {{ candidate_name }},</p>
-        <p>We regret to inform you that your scheduled interview has been cancelled.</p>
-        
-        <h3>Cancelled Interview Details:</h3>
-        <ul>
-            <li><strong>Date:</strong> {{ interview_date }}</li>
-            <li><strong>Type:</strong> {{ interview_type|title }}</li>
-            {% if cancellation_reason %}<li><strong>Reason:</strong> {{ cancellation_reason }}</li>{% endif %}
-        </ul>
-        
-        {% if reschedule_possible %}
-        <p>We would like to reschedule your interview. Please contact us at {{ contact_email }} to arrange a new time.</p>
-        {% endif %}
-        
-        <p>We apologize for any inconvenience and appreciate your understanding.</p>
-        <p>Best regards,<br>{{ company_name }} Team</p>
+  <div class="email-wrapper">
+    <div class="header">
+      {% if interview_type   %}
+      <h1>{{ interview_type|title }} Interview Cancelled</h1>
+    {% else %}
+      <h1>Interview Cancelled</h1>
+    {% endif %}
     </div>
+    
+    <div class="email-body">
+      <p>Dear {{ candidate_name }},</p>
+      <p>We regret to inform you that your upcoming interview has been cancelled. Here are the previous details:</p>
+
+      <div class="details">
+        <p><strong>Date & Time:</strong> {{ previous_time }}</p>
+        <p><strong>Round:</strong> Round {{ interview_round }}</p>
+      </div>
+      
+      {% if notes  %}
+      <p><strong>Additional Information:</strong> {{ notes }}</p>
+      {% endif %}
+
+      <p>If the interview is to be rescheduled, you will receive an updated invitation shortly.</p>
+      <p>Thank you for your interest and understanding.</p>
+    </div>
+    
+    <div class="email-footer">
+      <p>This is an automated message. Please do not reply directly to this email.</p>
+      <p>&copy; {{ current_year }} {{ project_name }}. All rights reserved.</p>
+    </div>
+  </div>
 </body>
 </html>
+
+
+
+
+
