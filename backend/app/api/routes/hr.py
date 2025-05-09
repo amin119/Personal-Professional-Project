@@ -8,8 +8,6 @@ from datetime import datetime
 from app.utils import (
     generate_application_hired_email,
     generate_application_rejected_email,
-    generate_interview_scheduled_email,
-    generate_additional_interview_requested_email,
     send_email
 )
 from app.models import Candidate, ApplicationStatus
@@ -78,25 +76,16 @@ def send_approval_email(candidate_id: uuid.UUID, db: Session = Depends(get_db)):
     if candidate.status == ApplicationStatus.HIRED:
         email_data = generate_application_hired_email(
             email_to=candidate.email,
-            candidate_name=candidate.name
+            candidate=candidate,
+            
+            
         )
     elif candidate.status == ApplicationStatus.REJECTED:
         email_data = generate_application_rejected_email(
             email_to=candidate.email,
-            candidate_name=candidate.name
+            candidate=candidate
         )
         
-    # elif candidate.status == ApplicationStatus.INTERVIEW_SCHEDULED:
-    #     email_data = generate_interview_scheduled_email(
-    #         email_to=candidate.email,
-    #         candidate_name=candidate.name
-    #     )
-    # elif candidate.status == ApplicationStatus.ADDITIONAL_INTERVIEW_REQUESTED:
-    #     email_data = generate_additional_interview_requested_email(
-    #         email_to=candidate.email,
-    #         candidate_name=candidate.name
-    #     )
-
     if email_data:
         send_email(
             email_to=candidate.email,

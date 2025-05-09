@@ -1,31 +1,94 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <title> Congratulations!</title>
-    <style>
-        .congrats { color: #27ae60; }
-    </style>
+  <meta charset="UTF-8">
+  <title>Offer Accepted</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f5f7fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+    }
+    .email-wrapper {
+      max-width: 640px;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+    .email-header {
+      background: #dcd8ff;
+      padding: 32px;
+      text-align: center;
+    }
+    .email-header h1 {
+      font-size: 26px;
+      margin: 0;
+      color: #0d0c2a;
+    }
+    .email-body {
+      padding: 32px;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+    .email-body strong {
+      color: #333;
+    }
+    .highlight-box {
+      background-color: #f0f4ff;
+      border-left: 4px solid #4f46e5;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 24px 0;
+    }
+    .cta-button {
+      display: inline-block;
+      margin-top: 30px;
+      background-color: #4f46e5;
+      color: white;
+      padding: 14px 28px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .email-footer {
+      background-color: #f0f2f5;
+      padding: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h2 class="congrats">Congratulations!</h2>
-        <p>Dear {{ candidate_name }},</p>
-        <p>We are delighted to offer you the position of <strong>{{ job_title }}</strong> at {{ company_name }}!</p>
-        
-        <h3>Next Steps:</h3>
-        <ol>
-            <li>Complete onboarding documents by {{ deadline }}</li>
-            <li>Attend orientation on {{ start_date }}</li>
-            {% if next_steps %}<li>{{ next_steps }}</li>{% endif %}
-        </ol>
-        
-        <p>
-            <a href="{{ onboarding_portal }}" class="button">Access Onboarding Portal</a>
-            <a href="{{ signed_documents }}" class="button">View Documents</a>
-        </p>
-        
-        <p>We're excited to have you join our team!</p>
-        <p>Best regards,</p>
+  <div class="email-wrapper">
+    <div class="email-header">
+      <h1>You're Officially In!</h1>
     </div>
+    <div class="email-body">
+      <p>Dear <strong>{{ candidate_name }}</strong>,</p>
+
+      <p>We&rsquo;re excited to welcome you as our new <strong>{{ job_title }}</strong> at <strong>{{ company_name }}</strong>!</p>
+
+      <p>Your unique energy, skills, and mindset stood out, and we can&rsquo;t wait to start building together.</p>
+
+      {% if important_info %}
+      <div class="highlight-box">
+        <strong>Heads up:</strong> {{ important_info }}
+      </div>
+      {% endif %}
+
+      <p><strong>Next steps will be shared with you shortly.</strong></p>
+      <p>Until then, get ready for a journey of innovation and impact.</p>
+
+      <p>Warmest regards,<br>The Human Innovations Team</p>
+    </div>
+    <div class="email-footer">
+      &copy; {{ current_year }} Human Innovations. All rights reserved.
+    </div>
+  </div>
 </body>
 </html>

@@ -1,10 +1,10 @@
 from app.core.config import Settings
 from app.services.zoom_service import  ZoomService
-from app.utils import generate_interview_cancelled_email, generate_interview_rescheduled_email, generate_interview_scheduled_email, send_email
+from app.utils import generate_interview_cancelled_email, generate_interview_rescheduled_email, generate_interview_scheduled_email, get_next_round, send_email
 from fastapi import APIRouter, Depends, HTTPException, logger
-from sqlmodel import Session, select
+from sqlmodel import Session, func, select
 from app.api.deps import CurrentUser, SessionDep, get_db
-from app.models import ApplicationStatus, Interview, InterviewCreate, InterviewMode, InterviewUpdate, InterviewStatus, Candidate, Message
+from app.models import  Interview, InterviewCreate, InterviewMode, InterviewUpdate, InterviewStatus, Candidate, Message
 import uuid
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
@@ -21,30 +21,33 @@ def schedule_interview(interview_data: InterviewCreate, db: Session = Depends(ge
         raise HTTPException(status_code=404, detail="Candidate not found")
 
     interview = Interview.model_validate(interview_data)
+    if interview_data.notes is None:
+        interview.notes = None
+    
+    interview.interview_round = get_next_round(interview_data.candidate_id, db)
     interview.interview_status = InterviewStatus.SCHEDULED
 
-    try:
-        zoom = ZoomService(
-            client_id= os.getenv("ZOOM_CLIENT_ID"),
-            client_secret= os.getenv("ZOOM_CLIENT_SECRET"),
-            account_id= os.getenv("ZOOM_ACCOUNT_ID")
-        )
-        meeting = zoom.create_meeting(
-            topic=f"Interview with {candidate.name}",
-            start_time=interview_data.start_time,
-            duration=interview_data.duration
-           
-        )
-        interview.zoom_join_url = meeting["join_url"]
-        interview.zoom_start_url = meeting["start_url"]
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    if interview_data.interview_mode == InterviewMode.ONLINE:
+        try:
+            zoom = ZoomService(
+                client_id=os.getenv("ZOOM_CLIENT_ID"),
+                client_secret=os.getenv("ZOOM_CLIENT_SECRET"),
+                account_id=os.getenv("ZOOM_ACCOUNT_ID")
+            )
+            meeting = zoom.create_meeting(
+                topic=f"Interview with {candidate.name}",
+                start_time=interview_data.start_time,
+                duration=interview_data.duration
+            )
+            interview.zoom_join_url = meeting["join_url"]
+            interview.zoom_start_url = meeting["start_url"]
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Zoom error: {e}")
 
     db.add(interview)
     db.commit()
     db.refresh(interview)
     return interview
-
 
 @router.put("/{interview_id}/reschedule")
 def reschedule_interview(
@@ -56,15 +59,16 @@ def reschedule_interview(
     if not interview:
         raise HTTPException(status_code=404, detail="Interview not found")
 
-    # Always update the interview time and duration
-    for field, value in interview_data.model_dump(exclude_unset=True).items():
+    # Use model_dump instead of dict
+    update_fields = interview_data.model_dump(exclude_unset=True)
+
+    for field, value in update_fields.items():
         setattr(interview, field, value)
 
-    # Reset Zoom info if IN_PERSON, or update Zoom if ONLINE
-    if interview_data.interview_mode == InterviewMode.IN_PERSON:
+    if update_fields.get("interview_mode") == InterviewMode.IN_PERSON:
         interview.zoom_join_url = None
         interview.zoom_start_url = None
-    elif interview_data.interview_mode == InterviewMode.ONLINE:
+    elif update_fields.get("interview_mode") == InterviewMode.ONLINE:
         try:
             zoom = ZoomService(
                 client_id=os.getenv("ZOOM_CLIENT_ID"),
@@ -73,34 +77,19 @@ def reschedule_interview(
             )
             meeting = zoom.create_meeting(
                 topic=f"Rescheduled Interview with {interview.candidate_id}",
-                start_time=interview_data.start_time,
-                duration=interview_data.duration
+                start_time=interview.start_time,
+                duration=interview.duration
             )
             interview.zoom_join_url = meeting["join_url"]
             interview.zoom_start_url = meeting["start_url"]
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Zoom error: {e}")
 
-    interview.interview_status = InterviewStatus.SCHEDULED
+    interview.interview_status = InterviewStatus.RESCHEDULED
+
     db.commit()
     db.refresh(interview)
     return interview
-
-
-# @router.put("/reschedule/{interview_id}")
-# def reschedule_interview(interview_id: uuid.UUID, update_data: InterviewUpdate, db: Session = Depends(get_db)):
-#     interview = db.get(Interview, interview_id)
-#     if not interview:
-#         raise HTTPException(status_code=404, detail="Interview not found")
-    
-#     for field, value in update_data.model_dump(exclude_unset=True).items():
-#         setattr(interview, field, value)
-
-#     interview.updated_at = datetime.now()
-#     interview.interview_status = InterviewStatus.RESCHEDULED
-#     db.add(interview)
-#     db.commit()
-#     return interview
 
 @router.delete("/cancel/{interview_id}")
 def cancel_interview(interview_id: uuid.UUID, db: Session = Depends(get_db)):
@@ -113,7 +102,6 @@ def cancel_interview(interview_id: uuid.UUID, db: Session = Depends(get_db)):
     db.add(interview)
     db.commit()
     return {"message": "Interview cancelled successfully"}
-
 
 @router.get("/test-zoom")
 async def test_zoom():
@@ -152,7 +140,7 @@ def approve_interview_status(
     if not Interview:
         raise HTTPException(status_code=404, detail="interview not found")
 
-    if interview.interview_status != InterviewStatus.SCHEDULED and interview.interview_status != InterviewStatus.RESCHEDULED:
+    if interview.interview_status != InterviewStatus.SCHEDULED and interview.interview_status != InterviewStatus.RESCHEDULED and interview.interview_status != InterviewStatus.CANCELLED:
         raise HTTPException(status_code=400, detail="interview  must be scheduled first.")
 
     interview.is_approved = True
@@ -167,33 +155,38 @@ def send_interview_email(interview_id: uuid.UUID, db: Session = Depends(get_db))
     statement = select(Interview).where(Interview.id == interview_id)
     result = db.exec(statement)
     interview = result.one_or_none()
-    candidate = db.get(Candidate, interview.candidate_id)
 
-    if not candidate:
-        raise HTTPException(status_code=404, detail="Candidate not found")
     if not interview:
         raise HTTPException(status_code=404, detail="Interview not found")
-
+    
+    candidate = db.get(Candidate, interview.candidate_id)
+    
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+    
     if not interview.is_approved:
         raise HTTPException(status_code=400, detail="Hr director has not approved the interview yet.")
     
     email_data = None
 
-    if interview.status == InterviewStatus.SCHEDULED:
+    if interview.interview_status == InterviewStatus.SCHEDULED:
         email_data = generate_interview_scheduled_email(
             email_to=candidate.email,
-            candidate_name=candidate.name
+            candidate_name=candidate.name,
+            interview=interview
         )
-    elif interview.status == InterviewStatus.CANCELLED:
+    elif interview.interview_status == InterviewStatus.CANCELLED:
         email_data = generate_interview_cancelled_email(
             email_to=candidate.email,
-            candidate_name=candidate.name
+            candidate_name=candidate.name,
+            interview=interview
         )
         
-    elif interview.status == InterviewStatus.RESCHEDULED:
+    elif interview.interview_status == InterviewStatus.RESCHEDULED:
          email_data = generate_interview_rescheduled_email(
              email_to=candidate.email,
-             candidate_name=candidate.name
+             candidate=candidate,
+             interview=interview
          )
 
     if email_data:

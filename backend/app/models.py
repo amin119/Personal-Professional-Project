@@ -164,17 +164,17 @@ class InterviewType(str, Enum):
    
 class InterviewBase(SQLModel):
     location: Optional[str] = None
-    interview_mode: str = Field(default=InterviewMode.IN_PERSON)
-    interview_type: str = Field(default=InterviewType.INITIAL)
+    interview_mode: Optional[str] = Field(default=InterviewMode.IN_PERSON)
+    interview_type: Optional[str] = Field(default=InterviewType.INITIAL)
     interview_status: str = Field(default=InterviewStatus.PENDING)
-    interview_round: int = Field(default=1)  # 1 for first, 2 for second, etc.
+    interview_round: Optional[int] = Field(default=1)  # 1 for first, 2 for second, etc.
     notes: Optional[str] = None
     invitation_sent: bool = Field(default=False)
     zoom_meeting_id: Optional[str] = None  # To store Zoom meeting ID if online
     zoom_join_url: Optional[str] = None    # To store Zoom join URL
     zoom_start_url: Optional[str] = None  # For host to start meeting
-    start_time: datetime
-    duration: Optional[int] = 60  # minutes
+    start_time: Optional[datetime]   # datetime
+    duration: Optional[int]   # minutes
     is_approved: Optional[bool] = None
     
 class InterviewCreate(InterviewBase):
@@ -192,18 +192,18 @@ class InterviewRead(InterviewBase):
     candidate_id: uuid.UUID
     candidate: Optional["CandidateRead"] = None  
 
-class InterviewUpdate(SQLModel):
+class InterviewUpdate(SQLModel, table=False):
     location: Optional[str] = None
-    interview_type: Optional[str] = None
-    notes: Optional[str] = None
+    notes: Optional[str]= None 
+    interview_type: Optional[str] =None
     invitation_sent: Optional[bool] = None
-    interview_mode: str = Field(default=InterviewMode.IN_PERSON)
-    interview_round: int = Field(default=1)  # 1 for first, 2 for second, etc.
+    interview_mode: Optional[str]= None
+    interview_round: Optional [int] = None  # 1 for first, 2 for second, etc.
     zoom_meeting_id: Optional[str] = None  # To store Zoom meeting ID if online
     zoom_join_url: Optional[str] = None    # To store Zoom join URL
     zoom_start_url: Optional[str] = None  # For host to start meeting
-    start_time: datetime 
-    duration: Optional[int] = 60  # minutes
+    start_time : Optional[datetime] = None  
+    duration: Optional[int] = None # minutes
          
 ###############Model Candidate##########""""""
 
@@ -219,6 +219,8 @@ class Candidate(CandidateBase, table=True):
     interviews: list["Interview"] = Relationship(back_populates="candidate")  
     is_approved : bool = Field(default=False)
     email_sent : bool = Field(default=False)
+    internal_comments: Optional[str] = Field(default=None, description="Notes for internal use only")
+    important_info: Optional[str] = Field(default=None, description="Info to be shared with candidate")
 
 class Candidates(SQLModel):
     data: list[Candidate]
