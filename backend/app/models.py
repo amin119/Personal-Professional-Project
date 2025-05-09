@@ -139,7 +139,6 @@ class ResumeRead(ResumeBase):
 #################################################Interview model#################################################
    
 class ApplicationStatus(str, Enum):
-    applied = "applied"
     APPLIED = "applied"
     REJECTED = "rejected"
     HIRED = "hired"
