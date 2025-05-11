@@ -41,35 +41,35 @@ export default function LoginForm({ switchToSignUp }: { switchToSignUp: () => vo
     } catch {
     }
   }
-    return (
-      <>
-        <Flex minH="100vh" direction="column" pt={12} align="center">
-  <Container
-    as="form"
-    onSubmit={handleSubmit(onSubmit)}
-    maxW="sm"
-    w="full"
-    centerContent
-    gap={4}
-  >
-    <br />
-    <br />
-    <Flex position="relative" justify="center" align="center" mb={4}>
-      {/* Logo near Sign In */}
-      <Box position="absolute" top="-10px" right="-40px" w="26.11px" h="22.27px">
-        <Image src={Logo} alt="logo" />
-      </Box>
-      <Text
-        fontSize="50px"
-        fontFamily="'Space Grotesk', sans-serif"
-        fontWeight="700"
-        color="#1E1E1E"
-        textAlign="center"
-      >
-        Sign In
-      </Text>
-  
-</Flex>
+  return (
+    <>
+      <Flex minH="100vh" direction="column" pt={12} align="center">
+        <Container
+          as="form"
+          onSubmit={handleSubmit(onSubmit)}
+          maxW="sm"
+          w="full"
+          centerContent
+          gap={4}
+        >
+          <br />
+          <br />
+          <Flex position="relative" justify="center" align="center" mb={4}>
+            {/* Logo near Sign In */}
+            <Box position="absolute" top="-10px" right="-40px" w="26.11px" h="22.27px">
+              <Image src={Logo} alt="logo" />
+            </Box>
+            <Text
+              fontSize="50px"
+              fontFamily="'Space Grotesk', sans-serif"
+              fontWeight="700"
+              color="#1E1E1E"
+              textAlign="center"
+            >
+              Sign In
+            </Text>
+
+          </Flex>
 
           <Field
             invalid={!!errors.username}
@@ -98,17 +98,17 @@ export default function LoginForm({ switchToSignUp }: { switchToSignUp: () => vo
             Forgot Password?
           </RouterLink>
           <Button variant="solid" type="submit" loading={isSubmitting} size="md">
-          Log In
+            Log In
           </Button>
           <Text>
-      Don't have an account?{" "}
-      <Box as="button" className="main-link" onClick={switchToSignUp}>
-        Sign Up
-      </Box>
-    </Text>
+            Don't have an account?{" "}
+            <Box as="button" className="main-link" onClick={switchToSignUp}>
+              Sign Up
+            </Box>
+          </Text>
         </Container>
-        </Flex>
-      </>
-    )
-  }
+      </Flex>
+    </>
+  )
+}
 

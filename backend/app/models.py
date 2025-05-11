@@ -3,7 +3,7 @@ from enum import Enum, StrEnum
 from typing import Optional
 import uuid
 
-from pydantic import EmailStr
+from pydantic import EmailStr, computed_field
 from sqlmodel import UUID, Field, Relationship, SQLModel, String
 
 
@@ -115,26 +115,6 @@ class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=40)
 
-
-##############Model Resume#######################
-
-class ResumeBase(SQLModel):
-    file_type: str = Field(max_length=50)
-    file_path: str = Field(default=None, max_length=255)
-    upload_date: datetime = Field(default_factory=datetime.now)
-
-class Resume(ResumeBase, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    candidate_id: uuid.UUID = Field(foreign_key="candidate.id",ondelete="CASCADE")
-    candidate: Optional["Candidate"] = Relationship(back_populates="resumes")
-
-class ResumeCreate(ResumeBase):
-    candidate_id: uuid.UUID
-
-class ResumeRead(ResumeBase):
-    id: uuid.UUID
-    candidate_id: uuid.UUID
-    
     
 #################################################Interview model#################################################
    
@@ -255,15 +235,45 @@ class JobBase(SQLModel):
     updated_at: datetime = Field(default_factory=datetime.now)
     is_active: bool = Field(default=True)
     application_deadline: datetime = Field(default=None)
+
 class Job(JobBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     candidates: list["Candidate"] = Relationship(back_populates="job")
 
 class JobCreate(JobBase):
     pass
+
 class JobRead(JobBase):
     id: uuid.UUID
-    candidates: list[uuid.UUID] = Field(default=None)
+
+    # Internal field to capture the ORM relationship data from Job.candidates
+    # Aliased to 'candidates' and excluded from direct output JSON.
+    # default_factory ensures it's at least an empty list if 'candidates' alias yields nothing.
+    orm_candidates: list["Candidate"] = Field(alias="candidates", default_factory=list, exclude=True)
+
+    @computed_field  # type: ignore[misc]
+    @property
+    def candidates(self) -> list[uuid.UUID]:
+        """Returns a list of candidate UUIDs associated with this job."""
+        # Safely access _orm_candidates. If it wasn't set on the instance for some reason
+        # (despite default_factory), getattr will provide an empty list.
+        candidate_objects = getattr(self, "orm_candidates", [])
+        
+        if not candidate_objects:
+            return []
+        # Ensure candidate objects exist and have an id attribute before accessing
+        return [candidate.id for candidate in candidate_objects if candidate and hasattr(candidate, 'id')]
+
+    @computed_field # type: ignore[misc]
+    @property
+    def applicants_count(self) -> int:
+        """Returns the number of applicants (candidates) for this job."""
+        candidate_objects = getattr(self, "orm_candidates", [])
+        return len(candidate_objects)
+
+class JobsRead(JobBase):
+    is_active: bool = Field(default=True)
+
 class JobUpdate(SQLModel):
     title: str = Field(default=None, max_length=255)
     description: str = Field(default=None, max_length=255)
@@ -273,5 +283,6 @@ class JobUpdate(SQLModel):
     updated_at: datetime = Field(default=None)
     is_active: bool = Field(default=True)
     application_deadline: datetime = Field(default=None)
+
 class JobDelete(SQLModel):
     id: uuid.UUID = Field(default=None, primary_key=True)

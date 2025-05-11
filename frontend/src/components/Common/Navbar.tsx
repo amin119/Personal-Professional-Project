@@ -55,14 +55,14 @@ function Navbar() {
           <ButtonIcon
             icon="/assets/icons/notification.svg"
             alt="notifications"
-            onClick={() => {}}
-            
+            onClick={() => { }}
+
           />
           <ButtonIcon
             icon="/assets/icons/messages.svg"
             alt="messages"
-            onClick={() => {}}
-           
+            onClick={() => { }}
+
           />
         </Flex>
         <UserMenu />
