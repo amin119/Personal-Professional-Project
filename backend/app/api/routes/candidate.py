@@ -1,7 +1,7 @@
 from typing import List
 import uuid
 from app.api.deps import CurrentUser, SessionDep
-from app.models import Candidate, CandidateBase, CandidateCreate, CandidateRead, CandidateUpdate, Candidates, Message, Resume, ResumeBase, ResumeCreate, ResumeRead
+from app.models import Candidate, CandidateBase, CandidateCreate, CandidateRead, CandidateUpdate, Candidates, Message
 from fastapi import APIRouter, HTTPException
 from sqlmodel import func, select
 
