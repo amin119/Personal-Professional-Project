@@ -126,7 +126,7 @@ class CandidateBase(SQLModel):
 
 class Candidate(CandidateBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    resumes: list["Resume"] = Relationship(back_populates="candidate")
+    resumes: str = Field(default=None, max_length=255)
     job_id: uuid.UUID = Field(foreign_key="job.id", nullable=False)
     job: Optional["Job"] = Relationship(back_populates="candidates")
     applied_at: datetime = Field(default_factory=datetime.now)
@@ -148,29 +148,6 @@ class CandidateUpdate(SQLModel):
     name: str = Field(default=None, max_length=255)
     email: str = Field(default=None, max_length=255)
     phone_number: str = Field(default=None, max_length=30)
-
-
-##############Model Resume#######################
-
-class ResumeBase(SQLModel):
-    file_type: str = Field(max_length=50)
-    file_path: str = Field(default=None, max_length=255)
-    upload_date: datetime = Field(default_factory=datetime.now)
-
-
-class Resume(ResumeBase, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    candidate_id: uuid.UUID = Field(foreign_key="candidate.id",ondelete="CASCADE")
-    candidate: Optional["Candidate"] = Relationship(back_populates="resumes")
-
-
-class ResumeCreate(ResumeBase):
-    candidate_id: uuid.UUID
-
-
-class ResumeRead(ResumeBase):
-    id: uuid.UUID
-    candidate_id: uuid.UUID
 
 ############ Model Job #######################
 class JobBase(SQLModel):
