@@ -1,22 +1,18 @@
-import { Box, Flex, Link, Text, Spinner } from "@chakra-ui/react";
+import { Box, Flex, Link, Text, Spinner, useDisclosure, Button } from "@chakra-ui/react"; // Modal related components removed
 import JobCard from "../ui/job-card";
 import { useEffect, useState } from "react";
 import { ApiError } from "../../client/core/ApiError"; // Adjust path as needed
 import { JobRead, JobService, JobUpdate } from "@/client";
 import { toaster } from "../ui/toaster";
 import {
-  Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalFooter,
-  ModalBody,
-  ModalCloseButton,
-} from '@chakra-ui/modal';
-import {
-  useDisclosure,
-  Button,
-} from '@chakra-ui/react';
+  DialogRoot,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogBody,
+  DialogCloseTrigger,
+} from "@/components/ui/dialog";
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 const colors: Array<"ui.secondary" | "ui.orange" | "ui.main" | "ui.green"> = ["ui.secondary", "ui.orange", "ui.main", "ui.green"];
@@ -155,24 +151,37 @@ const ActiveCampaigns = () => {
       </Flex>
 
       {selectedJobForToggle && (
-        <Modal isOpen={isModalOpen} onClose={onModalClose} isCentered>
-          <ModalOverlay />
-          <ModalContent mx={{ base: 4, md: 0 }}>
-            <ModalHeader
+        <DialogRoot
+          open={isModalOpen}
+          onOpenChange={(state) => { if (!state.open) onModalClose(); }}
+          placement="center"
+        >
+          <DialogContent
+            mx={{ base: 4, md: 0 }}
+            bg={"white"} // Explicitly set background
+            boxShadow="xl" // Add a shadow for better depth
+            borderRadius="lg" // Ensure rounded corners
+          >
+            <DialogHeader
               pb={2}
               borderBottomWidth="1px"
             >
-              Confirm Status Change
-            </ModalHeader>
-            <ModalCloseButton isDisabled={jobUpdateMutation.isPending} />
-            <ModalBody py={6}>
+              <DialogTitle
+                fontSize="xl" // Ensure consistent font size
+                fontWeight="semibold" // Ensure consistent font weight
+              >
+                Confirm Status Change
+              </DialogTitle>
+            </DialogHeader>
+            <DialogCloseTrigger disabled={jobUpdateMutation.isPending} />
+            <DialogBody py={6} fontSize="md"> {/* Added vertical padding and font size */}
               Are you sure you want to set the job "{selectedJobForToggle.title}" to {selectedJobForToggle.newStatus ? 'active' : 'inactive'}?
               {!selectedJobForToggle.newStatus && " This will remove it from the active campaigns list."}
-            </ModalBody>
+            </DialogBody>
 
-            <ModalFooter
+            <DialogFooter
               borderTopWidth="1px"
-              pt={4}
+              pt={4} // Added padding top
             >
               <Button variant="ghost" onClick={onModalClose} disabled={jobUpdateMutation.isPending} mr={3}>
                 Cancel
@@ -180,13 +189,13 @@ const ActiveCampaigns = () => {
               <Button
                 colorScheme={selectedJobForToggle.newStatus ? "green" : "red"}
                 onClick={confirmToggleActive}
-                loading={jobUpdateMutation.isPending}
+                disabled={jobUpdateMutation.isPending}
               >
                 Confirm
               </Button>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
+            </DialogFooter>
+          </DialogContent>
+        </DialogRoot>
       )}
     </Box>
   );
