@@ -3,14 +3,15 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
-
-import emails  # type: ignore
+import uuid
+from app.models import Candidate, Interview, InterviewMode
+import emails  
 import jwt
 from jinja2 import Template
 from jwt.exceptions import InvalidTokenError
-
 from app.core import security
 from app.core.config import settings
+from sqlmodel import Session, func, select
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -21,14 +22,12 @@ class EmailData:
     html_content: str
     subject: str
 
-
 def render_email_template(*, template_name: str, context: dict[str, Any]) -> str:
     template_str = (
         Path(__file__).parent / "email-templates" / "build" / template_name
     ).read_text()
     html_content = Template(template_str).render(context)
     return html_content
-
 
 def send_email(
     *,
@@ -53,7 +52,6 @@ def send_email(
         smtp_options["password"] = settings.SMTP_PASSWORD
     response = message.send(to=email_to, smtp=smtp_options)
     logger.info(f"send email result: {response}")
-
 
 def generate_test_email(email_to: str) -> EmailData:
     project_name = settings.PROJECT_NAME
@@ -81,7 +79,6 @@ def generate_reset_password_email(email_to: str, email: str, token: str) -> Emai
     )
     return EmailData(html_content=html_content, subject=subject)
 
-
 def generate_new_account_email(
     email_to: str, username: str, password: str
 ) -> EmailData:
@@ -99,7 +96,6 @@ def generate_new_account_email(
     )
     return EmailData(html_content=html_content, subject=subject)
 
-
 def generate_password_reset_token(email: str) -> str:
     delta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
     now = datetime.now(timezone.utc)
@@ -112,7 +108,6 @@ def generate_password_reset_token(email: str) -> str:
     )
     return encoded_jwt
 
-
 def verify_password_reset_token(token: str) -> str | None:
     try:
         decoded_token = jwt.decode(
@@ -121,3 +116,89 @@ def verify_password_reset_token(token: str) -> str | None:
         return str(decoded_token["sub"])
     except InvalidTokenError:
         return None
+
+
+
+##################################################### Application status updates and Interview Emails #####################################################
+
+def get_next_round(candidate_id: int, db: Session) -> int:
+    result = db.execute(
+        select(func.max(Interview.interview_round)).where(Interview.candidate_id == candidate_id)
+    ).scalar_one_or_none()
+    return (result or 0) + 1
+
+def generate_application_hired_email(email_to: str, candidate=Candidate)-> EmailData:
+    subject = f"You're Hired!"
+    html_content = render_email_template(
+        template_name="application_hired.html",
+        context={
+            "candidate_name": candidate.name,
+            "important_info": candidate.important_info 
+                 }
+        
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+def generate_application_rejected_email(email_to: str, candidate: Candidate) -> EmailData:
+    subject = "Application Status Update"
+    html_content = render_email_template(
+        template_name="application_rejected.html",
+        context={"candidate_name": candidate.name.capitalize(),
+                 "important_info":candidate.important_info }
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+def generate_interview_scheduled_email(email_to: str, candidate_name: str, interview: Interview) -> EmailData:
+    subject = "Interview Scheduled"
+    
+    html_content = render_email_template(
+        template_name="interview_scheduled.html",
+        context={
+            "candidate_name": candidate_name,
+            "interview_type": interview.interview_type,
+            "interview_mode": interview.interview_mode,
+            "start_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "duration": interview.duration,
+            "location": interview.location if interview.interview_mode == InterviewMode.IN_PERSON else "Online",
+            "zoom_join_url": interview.zoom_join_url if interview.interview_mode == InterviewMode.ONLINE else None,
+            "interview_round": interview.interview_round,
+            "notes": interview.notes
+        }
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+def generate_interview_cancelled_email(email_to: str, candidate_name: str, interview: Interview) -> EmailData:
+    subject = "Interview Cancelled"
+    html_content = render_email_template(
+        template_name="interview_cancelled.html",
+        context={
+            "candidate_name": candidate_name,
+            "interview_type": interview.interview_type,
+            "interview_round": interview.interview_round,
+            "previous_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "notes": interview.notes 
+
+        }
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+def generate_interview_rescheduled_email(email_to: str,candidate: Candidate,  interview: Interview) -> EmailData:
+    subject = "Interview Rescheduled"
+    
+    html_content = render_email_template(
+        template_name="interview_rescheduled.html",
+        context={
+            "interview": interview,
+            "candidate": candidate,
+            "candidate_name": candidate.name.capitalize(),
+            "interview_type": interview.interview_type if interview.interview_type != "other" else None,
+            "interview_mode": interview.interview_mode,
+            "new_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "duration": interview.duration,
+            "location": interview.location if interview.interview_mode == InterviewMode.IN_PERSON else "Online",
+            "zoom_join_url": interview.zoom_join_url if interview.interview_mode == InterviewMode.ONLINE else None,
+            "interview_round": interview.interview_round,
+            "notes": interview.notes
+        }
+    )
+    return EmailData(html_content=html_content, subject=subject)

@@ -1,11 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Box, Text } from "@chakra-ui/react";
+import { Box} from "@chakra-ui/react";  
 import MenuBar from "@/components/Common/MenuBar.tsx";
 import NavBar from "@/components/Common/Navbar.tsx";
+import TabsContainer from "@/components/ui/tabs-container";
 {/*This page is created for testing components */}
 export const Route = createFileRoute("/test")({
   component: TestPage,
 });
+const startTabComponent = (
+  <Box p={4} flex={"row"} >
+  </Box>
+);const tabs = [
+  {
+    title: "Overview",
+    component: startTabComponent,
+  },];
 
 function TestPage() {
   return (
@@ -20,9 +29,8 @@ function TestPage() {
           h="calc(100vh - 120px)"
           zIndex="999"
         >
-          <MenuBar />
+        <MenuBar />
         </Box>
-
         <Box
           ml="250px"
           p={8}
@@ -30,14 +38,9 @@ function TestPage() {
           overflowY="auto"
           h="calc(100vh - 120px)"
         >
-          <Text fontSize="2xl">Test Page</Text>
-        {/*This is for testing */}
-          <Box mt={4}>
-            {Array.from({ length: 40 }).map((_, i) => (
-              <Text key={i}>Line {i + 1}</Text>
-            ))}
-          </Box>
-        </Box>
+        <h1>Test Page</h1>
+        <TabsContainer tabs={tabs} />
+      </Box>
       </Box>
     </>
   );

@@ -1,0 +1,134 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Rescheduled</title>
+  <style type="text/css">
+body {
+      margin: 0;
+      padding: 0;
+      background-color: #f5f7fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+}
+
+.email-wrapper {
+      max-width: 640px;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+}
+
+.email-footer {
+      background-color: #f0f2f5;
+      padding: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+}
+
+.email-body {
+      padding: 32px;
+      font-size: 16px;
+      line-height: 1.7;
+}
+
+.header {
+  background-color: #fff8e1; /* light yellow */
+  padding: 20px;
+  text-align: center;
+  border-bottom: 2px solid #ff9800; /* orange border */
+}
+
+.header h1 {
+      font-size: 26px;
+      margin: 0;
+      color: #0d0c2a;
+    }
+
+.details {
+  margin: 20px 0;
+  border-left: 4px solid #ff9800; /* orange left border */
+  padding-left: 15px;
+  background-color: #fffbe6;
+  border-radius: 4px;
+}
+
+.button {
+  background-color: #ff9800;
+  color: white;
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 6px;
+  display: inline-block;
+  font-weight: bold;
+}
+
+  </style>
+</head>
+<body>
+  <div class="email-wrapper">
+    <div class="header">
+      {% if interview_type  %}
+        <h1>{{ interview_type|title }} Interview Rescheduled</h1>
+      {% else %}
+        <h1>Interview Rescheduled</h1>
+      {% endif %}
+    </div>
+    
+    <div class="email-body">
+      <p>Dear {{ candidate_name }},</p>
+      <p>Your interview has been rescheduled. Please find the updated details below:</p>
+  
+      <div class="details">
+        <p><strong>New Date & Time:</strong> {{ new_time }}</p>
+        <p><strong>Duration:</strong> {{ duration }} minutes</p>
+        <p><strong>Round:</strong> Round {{ interview_round }}</p>
+
+        <p><strong>Mode:</strong> {{ interview_mode|title }}</p>
+  
+        {% if interview_mode == 'online' %}
+        <p><strong>Mode:</strong> Online</p>
+        {% else %}
+        <p><strong>Mode:</strong> In person</p>
+        {% endif %}
+
+        {% if interview_mode == 'online' %}
+          <p><strong>Zoom Link:</strong> <a href="{{ zoom_join_url }}">{{ zoom_join_url }}</a></p>
+        {% else %}
+          {% if location %}
+            <p><strong>Location:</strong> {{ location }}</p>
+          {% endif %}
+        {% endif %}
+  
+        {% if notes  %}
+          <p><strong>Notes:</strong> {{ notes }}</p>
+        {% endif %}
+      </div>
+  
+      <p>Thank you for your flexibility. We look forward to speaking with you soon.</p>
+    </div>
+  
+    <div class="email-footer">
+      <p>This is an automated message. Please do not reply directly to this email.</p>
+      <p>&copy; {{ current_year }} {{ project_name }}. All rights reserved.</p>
+    </div>
+  </div>
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

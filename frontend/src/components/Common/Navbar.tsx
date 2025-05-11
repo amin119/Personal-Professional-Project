@@ -14,7 +14,7 @@ function Navbar() {
       borderRadius="25px"
       bg="white"
       w="95%"
-      h="100px"
+      h="85px"
       flexShrink={0}
       justify="space-between"
       align="center"
@@ -24,7 +24,7 @@ function Navbar() {
       top={0}
       boxShadow="md"
       marginY={4}
-      marginX={8}
+      marginX={6}
     >
       <Flex gap={2} align="center" flexShrink={0}>
         <Link to="/">
