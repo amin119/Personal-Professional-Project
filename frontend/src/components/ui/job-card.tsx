@@ -2,17 +2,20 @@ import { Card, Group, Stack, Switch, Text } from "@chakra-ui/react";
 import Badge from "./badge.tsx";
 import ButtonIcon from "./buttonIcon.tsx";
 import { FaEye } from "react-icons/fa";
-import { BsThreeDotsVertical } from "react-icons/bs";
 import { PiPencilSimpleLineBold } from "react-icons/pi";
+import { FiTrash2 } from "react-icons/fi";
 // TODO : Add logic to job card buttons
 interface CardProps {
   id: string;
   text: string;
-  applicants: Number;
+  applicants: number;
   isActive: boolean;
   onToggleActive: (jobId: string, newStatus: boolean) => void;
   color?: "ui.secondary" | "ui.main" | "ui.orange" | "ui.green";
-  type?: "standard";
+  type?: "standard" | "large";
+  onViewDetails?: (jobId: string) => void;
+  onEdit?: (jobId: string) => void;
+  onDelete?: (jobId: string) => void;
 }
 
 export const JobCard: React.FC<CardProps> = ({
@@ -23,12 +26,16 @@ export const JobCard: React.FC<CardProps> = ({
   onToggleActive,
   color = "ui.secondary",
   type = "standard",
+  onViewDetails,
+  onEdit,
+  onDelete,
 }) => {
   return (
     <Stack gap="4" direction="column" wrap="wrap">
       <Card.Root
-        minW={type === "standard" ? "290px" : "320px"}
+        maxW={type === "standard" ? "290px" : "320px"}
         minH={type === "standard" ? "160px" : "200px"}
+        minW={"290px"}
         flex="1 1 0"
         height="160px"
         borderRadius={type != "standard" ? "18px" : "16px"}
@@ -47,9 +54,8 @@ export const JobCard: React.FC<CardProps> = ({
             direction="row">
             <Switch.Root
               colorPalette="gray"
-              checked={isActive} // Bind to isActive prop
+              checked={isActive}
               onCheckedChange={(e) => {
-                // Call the callback with the job id and the new desired status
                 onToggleActive(id, e.checked);
               }}>
               <Switch.HiddenInput />
@@ -60,7 +66,14 @@ export const JobCard: React.FC<CardProps> = ({
         </Card.Header>
         <Card.Body p={4}>
           <Stack direction="column">
-            <Card.Title fontWeight="bold">
+            <Card.Title
+              fontWeight="bold"
+              overflow="hidden"
+              textOverflow="ellipsis"
+              whiteSpace="nowrap"
+              title={text} // Show full title on hover
+              maxWidth="100%" // Ensure the title does not exceed its container's width
+            >
               {text}
             </Card.Title>
             <Card.Description>
@@ -73,20 +86,14 @@ export const JobCard: React.FC<CardProps> = ({
             </Card.Description>
             <Card.Footer
               flexDirection="row"
-              alignItems="left"
               p={0.5}
               marginTop={2}
             >
-              {type != "standard" ? (
-                < Group display="flex" alignItems="center"
-                  justifyContent="space-between" width="100%">
-                  <ButtonIcon icon={<BsThreeDotsVertical color="gray" size={18} />} alt="plus" size={30} radius="50%" variant="other" onClick={() => { }} />
-
-                  <ButtonIcon icon={<FaEye color="gray" size={18} />} alt="add" size={30} radius="50%" variant="other" onClick={() => { }} />
-                  <ButtonIcon icon={<PiPencilSimpleLineBold color="gray" size={20} />} alt="edit" size={30} radius="50%" variant="other" onClick={() => { }} />
-                </Group>
-              ) : null}
-
+              <Group display="flex" alignItems="center" justifyContent="flex-end" width="100%" gap={2}>
+                {onViewDetails && <ButtonIcon icon={<FaEye color="gray" size={18} />} alt="View Details" size={30} radius="50%" variant="other" onClick={() => onViewDetails(id)} />}
+                {onEdit && <ButtonIcon icon={<PiPencilSimpleLineBold color="gray" size={20} />} alt="Edit Job" size={30} radius="50%" variant="other" onClick={() => onEdit(id)} />}
+                {onDelete && <ButtonIcon icon={<FiTrash2 color="red" size={18} />} alt="Delete Job" size={30} radius="50%" variant="other" onClick={() => onDelete(id)} />}
+              </Group>
             </Card.Footer>
           </Stack>
         </Card.Body>

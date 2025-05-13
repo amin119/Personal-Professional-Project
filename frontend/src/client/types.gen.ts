@@ -135,10 +135,11 @@ export type JobRead = {
   is_active?: boolean
   application_deadline?: string
   id: string
+  candidates?: Array<CandidateRead>
   /**
    * Returns a list of candidate UUIDs associated with this job.
    */
-  readonly candidates: Array<string>
+  readonly candidate_ids: Array<string>
   /**
    * Returns the number of applicants (candidates) for this job.
    */

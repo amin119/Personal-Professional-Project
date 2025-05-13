@@ -246,33 +246,27 @@ class JobCreate(JobBase):
 class JobRead(JobBase):
     id: uuid.UUID
 
-    # Internal field to capture the ORM relationship data from Job.candidates
-    # Aliased to 'candidates' and excluded from direct output JSON.
-    # default_factory ensures it's at least an empty list if 'candidates' alias yields nothing.
-    orm_candidates: list["Candidate"] = Field(alias="candidates", default_factory=list, exclude=True)
+    # Field name 'candidates' now directly matches the ORM attribute Job.candidates.
+    # Pydantic will populate this with Candidate ORM objects from job.candidates,
+    # and then convert them to CandidateRead models due to the type hint.
+    # It will be serialized as "candidate_details" in the JSON output.
+    candidates: list["CandidateRead"] = Field(default_factory=list, alias="candidate_details")
 
-    @computed_field  # type: ignore[misc]
+    @computed_field(alias="candidate_ids")  # Serialized as "candidate_ids" in JSON
     @property
-    def candidates(self) -> list[uuid.UUID]:
+    def candidates_as_ids(self) -> list[uuid.UUID]:
         """Returns a list of candidate UUIDs associated with this job."""
-        # Safely access _orm_candidates. If it wasn't set on the instance for some reason
-        # (despite default_factory), getattr will provide an empty list.
-        candidate_objects = getattr(self, "orm_candidates", [])
-        
-        if not candidate_objects:
+        # This now refers to the 'candidates' field of this JobRead model.
+        if not self.candidates:
             return []
-        # Ensure candidate objects exist and have an id attribute before accessing
-        return [candidate.id for candidate in candidate_objects if candidate and hasattr(candidate, 'id')]
+        return [c.id for c in self.candidates if c and hasattr(c, 'id')]
 
-    @computed_field # type: ignore[misc]
+    @computed_field  # Serialized as "applicants_count" in JSON
     @property
     def applicants_count(self) -> int:
         """Returns the number of applicants (candidates) for this job."""
-        candidate_objects = getattr(self, "orm_candidates", [])
-        return len(candidate_objects)
-
-class JobsRead(JobBase):
-    is_active: bool = Field(default=True)
+        # This now refers to the 'candidates' field of this JobRead model.
+        return len(self.candidates)
 
 class JobUpdate(SQLModel):
     title: str = Field(default=None, max_length=255)

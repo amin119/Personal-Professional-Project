@@ -2,7 +2,8 @@ from app.models import Job, JobRead, JobCreate, JobUpdate
 from fastapi import APIRouter, HTTPException, Query
 from app.api.deps import SessionDep
 import uuid
-from sqlmodel import select
+from sqlmodel import select  # Removed selectinload from here
+from sqlalchemy.orm import selectinload  # Added selectinload import from sqlalchemy.orm
 from datetime import datetime
 
 
@@ -34,12 +35,13 @@ def read_jobs(
     """
     Get all jobs.
     """
-    statement = select(Job)
+    statement = select(Job).options(selectinload(Job.candidates))  # Eagerly load candidates
     if is_active is not None:
         statement = statement.where(Job.is_active == is_active)
     
     statement = statement.offset(skip).limit(limit)
     jobs = session.exec(statement).all()
+    print(f"Jobs: {jobs}")
     return jobs
 
 

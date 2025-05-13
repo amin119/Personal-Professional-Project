@@ -14,6 +14,37 @@ from app.core.security import get_password_hash
 
 fake = Faker()
 
+# --- Helper: Delete All Data ---
+def delete_all_data(session: Session):
+    """Deletes all data from Interview, Candidate, Job, and User tables."""
+    print("Deleting existing data...")
+
+    # Delete in order to respect foreign key constraints
+    # Interviews depend on Candidates
+    session.exec(select(Interview)).all() # Ensure objects are loaded if needed by ORM for delete
+    session.query(Interview).delete()
+    print("Deleted all Interviews.")
+
+    # Candidates depend on Jobs
+    session.exec(select(Candidate)).all()
+    session.query(Candidate).delete()
+    print("Deleted all Candidates.")
+
+    # Jobs can be deleted after Candidates
+    session.exec(select(Job)).all()
+    session.query(Job).delete()
+    print("Deleted all Jobs.")
+
+    # Users (assuming Items are handled by cascade or not seeded here directly affecting these)
+    # If User has other dependencies that are seeded, they should be deleted first.
+    # For now, assuming Items are the main one and cascade_delete=True handles them.
+    session.exec(select(User)).all()
+    session.query(User).delete()
+    print("Deleted all Users.")
+
+    session.commit()
+    print("All existing data deleted.")
+
 # --- User Seeding ---
 def seed_users(session: Session, n: int = 5):
     """Seeds non-superuser users into the database."""
@@ -150,6 +181,14 @@ def generate_fake_resume_path(candidate_name: str, index: int, job_title: str) -
 if __name__ == "__main__":
     print("Starting database seeding...")
     with Session(engine) as session:
+        # Delete all existing data first
+        delete_all_data(session)
+
+        # Seed Users
+        # It's good practice to seed users first if other entities might reference them,
+        # though in this specific setup, jobs/candidates/interviews don't directly reference users.
+        seeded_users = seed_users(session, n=5) # You can adjust the number
+
         seeded_jobs = seed_jobs(session, n=15)
 
         if seeded_jobs:
