@@ -16,6 +16,8 @@ import type {
   CandidatesDeleteCandidateResponse,
   CandidatesReadCandidatesByNameData,
   CandidatesReadCandidatesByNameResponse,
+  CandidatesReadCandidatesByJobData,
+  CandidatesReadCandidatesByJobResponse,
   HrUpdateCandidateStatusData,
   HrUpdateCandidateStatusResponse,
   HrApproveCandidateStatusData,
@@ -226,6 +228,29 @@ export class CandidatesService {
       url: "/api/v1/candidate/by-name/",
       query: {
         name: data.name,
+      },
+      errors: {
+        422: "Validation Error",
+      },
+    })
+  }
+
+  /**
+   * Read Candidates By Job
+   * Get all candidates for a specific job.
+   * @param data The data for the request.
+   * @param data.jobId
+   * @returns Candidates Successful Response
+   * @throws ApiError
+   */
+  public static readCandidatesByJob(
+    data: CandidatesReadCandidatesByJobData,
+  ): CancelablePromise<CandidatesReadCandidatesByJobResponse> {
+    return __request(OpenAPI, {
+      method: "GET",
+      url: "/api/v1/candidate/job/{job_id}",
+      path: {
+        job_id: data.jobId,
       },
       errors: {
         422: "Validation Error",

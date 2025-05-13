@@ -1,63 +1,37 @@
-import { useEffect, useState } from "react";
-import { Box, Spinner, Text, VStack } from "@chakra-ui/react";
+import { Box, Spinner, Text, VStack, Flex } from "@chakra-ui/react";
 import TitleCard from "../ui/title-card";
 import ApplicantCard from "../ui/applicant-card";
-interface Applicant {
-  id: string;
-}
+import { Candidate } from "../../client";
 
 interface ApplicantsListProps {
-    color?: "ui.secondary" | "ui.main" | "ui.orange" | "ui.green"| "ui.primary";
+  color?: "ui.secondary" | "ui.main" | "ui.orange" | "ui.green" | "ui.primary";
   title: string;
-  number: number;
+  candidates: Candidate[];
+  isLoading?: boolean; // Optional: if parent wants to indicate loading per list
 }
 
-export default function ApplicantsList({ color, title, number }: ApplicantsListProps) {
-  const [applicants, setApplicants] = useState<Applicant[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function fetchApplicants() {
-      setLoading(true);
-      try {
-//TODO the Address of the API should be changed to the one used in the backend
-        {/*const res = await fetch(`/api/applicants?status=${encodeURIComponent(title.toLowerCase())}`);
-        if (!res.ok) {
-          throw new Error("Failed to fetch applicants");
-        }
-        const data = await res.json();
-        setApplicants(data);*/}
-        //  MOCK DATA (no backend testing)
-        const mockData: Applicant[] = [
-                { id: "1" },
-                { id: "2" },
-                { id: "3" },
-              ];
-              
-        setApplicants(mockData);
-      } catch (err: any) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchApplicants();
-  }, [title]);
+export default function ApplicantsList({ color, title, candidates, isLoading }: ApplicantsListProps) {
+  if (isLoading) {
+    return (
+      <Box flexDirection="column" p={2} flex="1" minWidth="200px" borderColor="gray.200">
+        <TitleCard title={title} number={0} color={color} />
+        <Flex justify="center" align="center" h="100px">
+          <Spinner />
+        </Flex>
+      </Box>
+    );
+  }
 
   return (
-    <Box flexDirection="column" p={2}>
-      <TitleCard title={title} number={number} color={color}/>
-      <VStack align="stretch"mt={4}>
-        {loading && <Spinner />}
-        {error && <Text color="red.500">Error: {error}</Text>}
-        {!loading && !error && applicants.length === 0 && (
-          <Text>No applicants found.</Text>
+    <Box flexDirection="column" p={2} flex="1" minWidth="200px" h="fit-content">
+      <TitleCard title={title} number={candidates.length} color={color} />
+      <VStack align="stretch" mt={4} gap={4}>
+        {candidates.length === 0 && (
+          <Text textAlign="center" fontSize="sm" color="gray.500">No candidates in this stage.</Text>
         )}
-        {!loading &&
-          applicants.map((applicant) => (
-            <ApplicantCard key={applicant.id} applicantId={applicant.id} />
-          ))}
+        {candidates.map((candidate) => (
+          <ApplicantCard key={candidate.id} candidate={candidate} />
+        ))}
       </VStack>
     </Box>
   );

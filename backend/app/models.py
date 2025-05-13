@@ -213,6 +213,9 @@ class CandidateCreate(CandidateBase):
 
 class CandidateRead(CandidateBase):
     id: uuid.UUID
+    status: str  # Added status
+    applied_at: datetime  # Added applied_at
+
 class CandidateReadFromJob(CandidateBase):
     job_id: uuid.UUID
 

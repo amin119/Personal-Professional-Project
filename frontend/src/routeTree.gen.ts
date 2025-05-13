@@ -21,6 +21,7 @@ import { Route as LayoutVacanciesImport } from './routes/_layout/vacancies'
 import { Route as LayoutSettingsImport } from './routes/_layout/settings'
 import { Route as LayoutItemsImport } from './routes/_layout/items'
 import { Route as LayoutAdminImport } from './routes/_layout/admin'
+import { Route as LayoutJobsJobIdImport } from './routes/_layout/jobs/$jobId'
 
 // Create/Update Routes
 
@@ -74,6 +75,11 @@ const LayoutAdminRoute = LayoutAdminImport.update({
   getParentRoute: () => LayoutRoute,
 } as any)
 
+const LayoutJobsJobIdRoute = LayoutJobsJobIdImport.update({
+  path: '/jobs/$jobId',
+  getParentRoute: () => LayoutRoute,
+} as any)
+
 // Populate the FileRoutesByPath interface
 
 declare module '@tanstack/react-router' {
@@ -118,6 +124,10 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutIndexImport
       parentRoute: typeof LayoutImport
     }
+    '/_layout/jobs/$jobId': {
+      preLoaderRoute: typeof LayoutJobsJobIdImport
+      parentRoute: typeof LayoutImport
+    }
   }
 }
 
@@ -130,6 +140,7 @@ export const routeTree = rootRoute.addChildren([
     LayoutSettingsRoute,
     LayoutVacanciesRoute,
     LayoutIndexRoute,
+    LayoutJobsJobIdRoute,
   ]),
   AuthRoute,
   RecoverPasswordRoute,

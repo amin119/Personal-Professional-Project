@@ -41,6 +41,8 @@ export type CandidateRead = {
   email: string
   phone_number: string
   id: string
+  status: string
+  applied_at: string
 }
 
 export type Candidates = {
@@ -266,6 +268,12 @@ export type CandidatesReadCandidatesByNameData = {
 }
 
 export type CandidatesReadCandidatesByNameResponse = Candidates
+
+export type CandidatesReadCandidatesByJobData = {
+  jobId: string
+}
+
+export type CandidatesReadCandidatesByJobResponse = Candidates
 
 export type HrUpdateCandidateStatusData = {
   candidateId: string

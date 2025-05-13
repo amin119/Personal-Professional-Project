@@ -93,3 +93,17 @@ def delete_candidate(
     session.delete(candidate)
     session.commit()
     return Message(message="Candidate deleted successfully")
+
+@router.get("/job/{job_id}", response_model=Candidates)
+def read_candidates_by_job(
+    job_id: uuid.UUID, session: SessionDep
+) :
+    """
+    Get all candidates for a specific job.
+    """
+    candidates = session.exec(
+        select(Candidate).where(Candidate.job_id == job_id)
+    ).all()
+    if not candidates:
+        raise HTTPException(status_code=404, detail="No candidates found for this job")
+    return Candidates(data=candidates, count=len(candidates))

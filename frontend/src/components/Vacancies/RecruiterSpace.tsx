@@ -13,12 +13,14 @@ import {
     DialogCloseTrigger,
 } from "@/components/ui/dialog";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router"; // Import useNavigate
 
 const RecruiterSpace = () => {
     const [jobs, setJobs] = useState<JobRead[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const queryClient = useQueryClient();
+    const navigate = useNavigate(); // Initialize useNavigate
 
     const { open: isDeleteModalOpen, onOpen: onDeleteModalOpen, onClose: onDeleteModalClose } = useDisclosure();
     const [selectedJobForDelete, setSelectedJobForDelete] = useState<JobRead | null>(null);
@@ -152,8 +154,7 @@ const RecruiterSpace = () => {
     };
 
     const handleViewDetails = (jobId: string) => {
-        // TODO: Implement view details logic (e.g., navigate to a job details page or open a modal)
-        toaster.info({ title: "View Details", description: `Viewing details for job ID: ${jobId}` });
+        navigate({ to: "/jobs/$jobId", params: { jobId } });
     };
 
     const handleEditJob = (jobId: string) => {
