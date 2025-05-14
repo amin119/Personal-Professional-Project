@@ -1,11 +1,9 @@
 from datetime import datetime
 from enum import Enum, StrEnum
-from typing import Optional
+from typing import List, Optional
 import uuid
-
 from pydantic import EmailStr
 from sqlmodel import UUID, Field, Relationship, SQLModel, String
-
 
 # Shared properties
 class UserBase(SQLModel):
@@ -14,11 +12,9 @@ class UserBase(SQLModel):
     is_superuser: bool = False
     full_name: str | None = Field(default=None, max_length=255)
 
-
 # Properties to receive via API on creation
 class UserCreate(UserBase):
     password: str = Field(min_length=8, max_length=40)
-
 
 class UserRegister(SQLModel):
     email: EmailStr = Field(max_length=255)
@@ -139,10 +135,7 @@ class ResumeRead(ResumeBase):
 #################################################Interview model#################################################
    
 class ApplicationStatus(str, Enum):
-    applied = "applied"
     APPLIED = "applied"
-    INTERVIEW_SCHEDULED = "interview_scheduled"
-    ADDITIONAL_INTERVIEW_REQUESTED = "additional_interview_requested"
     REJECTED = "rejected"
     HIRED = "hired"
 
@@ -158,12 +151,11 @@ class InterviewType(str, Enum):
     HR = "hr"
     FINAL = "final"
     OTHER = "other"   
-   
+
 class InterviewBase(SQLModel):
     scheduled_date: datetime
     location: str
     interview_type: str = Field(default=InterviewType.INITIAL)
-
     interview_round: int = Field(default=1)  # 1 for first, 2 for second, etc.
     notes: Optional[str] = None
     invitation_sent: bool = Field(default=False)
@@ -189,7 +181,16 @@ class InterviewUpdate(SQLModel):
     interview_type: Optional[str] = None
     notes: Optional[str] = None
     invitation_sent: Optional[bool] = None
-         
+
+
+class InterviewProgress(SQLModel):
+    interview_type: str
+    interview_round: int
+    status: str
+    scheduled_date: datetime
+    location: str
+    notes: Optional[str] = None
+       
 ###############Model Candidate##########""""""
 
 class CandidateBase(SQLModel):
@@ -220,3 +221,11 @@ class CandidateUpdate(SQLModel):
     phone_number: str = Field(default=None, max_length=30)
     status: str | None = None
     is_approved : bool | None = None
+    
+class CandidateProgressResponse(SQLModel):
+    candidate_id: uuid.UUID
+    application_status: str
+    is_approved: bool
+    completed_interviews: List[InterviewProgress]  # Use the specific model instead of dict
+    upcoming_interviews: List[InterviewProgress]  # Use the specific model instead of dict
+    next_step: str      

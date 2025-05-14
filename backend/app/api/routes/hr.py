@@ -17,6 +17,7 @@ from app.models import Candidate, ApplicationStatus
 router = APIRouter(prefix="/hr", tags=["hr"])
 
 
+
 @router.put("/update-status/{candidate_id}")
 def update_candidate_status(
     candidate_id: uuid.UUID, 
@@ -39,7 +40,6 @@ def update_candidate_status(
     session.commit()
     
     return Message(message="Candidate status approved")
-
 
 @router.put("/approve-status/{candidate_id}")
 def approve_candidate_status(
