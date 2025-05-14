@@ -1,11 +1,9 @@
 from datetime import datetime
 from enum import Enum, StrEnum
-from typing import Optional
+from typing import List, Optional
 import uuid
-
 from pydantic import EmailStr, computed_field
 from sqlmodel import UUID, Field, Relationship, SQLModel, String
-
 
 # Shared properties
 class UserBase(SQLModel):
@@ -14,11 +12,9 @@ class UserBase(SQLModel):
     is_superuser: bool = False
     full_name: str | None = Field(default=None, max_length=255)
 
-
 # Properties to receive via API on creation
 class UserCreate(UserBase):
     password: str = Field(min_length=8, max_length=40)
-
 
 class UserRegister(SQLModel):
     email: EmailStr = Field(max_length=255)
@@ -140,8 +136,12 @@ class InterviewType(str, Enum):
     HR = "hr"
     FINAL = "final"
     OTHER = "other"   
-   
+
 class InterviewBase(SQLModel):
+    scheduled_date: datetime
+    location: str
+    interview_type: str = Field(default=InterviewType.INITIAL)
+    interview_round: int = Field(default=1)  # 1 for first, 2 for second, etc.
     location: Optional[str] = None
     interview_mode: Optional[str] = Field(default=InterviewMode.IN_PERSON)
     interview_type: Optional[str] = Field(default=InterviewType.INITIAL)
@@ -176,14 +176,24 @@ class InterviewUpdate(SQLModel, table=False):
     notes: Optional[str]= None 
     interview_type: Optional[str] =None
     invitation_sent: Optional[bool] = None
-    interview_mode: Optional[str]= None
-    interview_round: Optional [int] = None  # 1 for first, 2 for second, etc.
     zoom_meeting_id: Optional[str] = None  # To store Zoom meeting ID if online
     zoom_join_url: Optional[str] = None    # To store Zoom join URL
     zoom_start_url: Optional[str] = None  # For host to start meeting
-    start_time : Optional[datetime] = None  
-    duration: Optional[int] = None # minutes
-         
+    start_time: Optional[datetime]   # datetime
+    duration: Optional[int]   # minutes
+    is_approved: Optional[bool] = None
+    
+
+
+class InterviewProgress(SQLModel):
+    interview_type: str
+    interview_round: int
+    status: str
+    scheduled_date: datetime
+    location: str
+    notes: Optional[str] = None
+       
+
 ###############Model Candidate##########""""""
 
 class CandidateBase(SQLModel):
@@ -227,7 +237,34 @@ class CandidateUpdate(SQLModel):
     is_approved : bool | None = None
     email_sent : bool = Field(default=False)
 
+class CandidateProgressResponse(SQLModel):
+    candidate_id: uuid.UUID
+    application_status: str
+    is_approved: bool
+    completed_interviews: List[InterviewProgress]  
+    upcoming_interviews: List[InterviewProgress]  
+    next_step: str      
 
+##############Model Resume#######################
+
+class ResumeBase(SQLModel):
+    file_type: str = Field(max_length=50)
+    file_path: str = Field(default=None, max_length=255)
+    upload_date: datetime = Field(default_factory=datetime.now)
+
+class Resume(ResumeBase, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    candidate_id: uuid.UUID = Field(foreign_key="candidate.id",ondelete="CASCADE")
+    candidate: Optional["Candidate"] = Relationship(back_populates="resumes")
+
+class ResumeCreate(ResumeBase):
+    candidate_id: uuid.UUID
+
+class ResumeRead(ResumeBase):
+    id: uuid.UUID
+    candidate_id: uuid.UUID
+    
+    
 ############ Model Job #######################
 class JobBase(SQLModel):
     title: str = Field(max_length=255)
