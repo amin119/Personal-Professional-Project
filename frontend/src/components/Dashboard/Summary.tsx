@@ -33,9 +33,7 @@ const colors: Array<"ui.secondary" | "ui.orange" | "ui.main" | "ui.green"> = ["u
 const TotalSummary = () => (
   <Flex p={2} direction="column">
     <h3>Total Summary</h3>
-    <Flex mt={4} gap="4" flexWrap="wrap"
-  justify="center"
-  align="center">
+    <Flex mt={4} gap="4" flexWrap="wrap">
       {cardData.map((card, index) => (
         <CardBase
           key={index}

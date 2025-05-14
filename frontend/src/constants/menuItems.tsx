@@ -3,7 +3,7 @@ export const menuItems = [
       icon: "/assets/icons/baar-chart.svg",
       hoverIcon: "/assets/icons/chart_hover.svg",
       label: "Dashboard",
-      path: "/test",
+      path: "/",
     },
     {
       icon: "/assets/icons/bag.svg",

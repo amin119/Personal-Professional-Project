@@ -17,9 +17,11 @@ import { Route as RecoverPasswordImport } from './routes/recover-password'
 import { Route as AuthImport } from './routes/auth'
 import { Route as LayoutImport } from './routes/_layout'
 import { Route as LayoutIndexImport } from './routes/_layout/index'
+import { Route as LayoutVacanciesImport } from './routes/_layout/vacancies'
 import { Route as LayoutSettingsImport } from './routes/_layout/settings'
 import { Route as LayoutItemsImport } from './routes/_layout/items'
 import { Route as LayoutAdminImport } from './routes/_layout/admin'
+import { Route as LayoutJobsJobIdImport } from './routes/_layout/jobs/$jobId'
 
 // Create/Update Routes
 
@@ -53,6 +55,11 @@ const LayoutIndexRoute = LayoutIndexImport.update({
   getParentRoute: () => LayoutRoute,
 } as any)
 
+const LayoutVacanciesRoute = LayoutVacanciesImport.update({
+  path: '/vacancies',
+  getParentRoute: () => LayoutRoute,
+} as any)
+
 const LayoutSettingsRoute = LayoutSettingsImport.update({
   path: '/settings',
   getParentRoute: () => LayoutRoute,
@@ -65,6 +72,11 @@ const LayoutItemsRoute = LayoutItemsImport.update({
 
 const LayoutAdminRoute = LayoutAdminImport.update({
   path: '/admin',
+  getParentRoute: () => LayoutRoute,
+} as any)
+
+const LayoutJobsJobIdRoute = LayoutJobsJobIdImport.update({
+  path: '/jobs/$jobId',
   getParentRoute: () => LayoutRoute,
 } as any)
 
@@ -104,8 +116,16 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutSettingsImport
       parentRoute: typeof LayoutImport
     }
+    '/_layout/vacancies': {
+      preLoaderRoute: typeof LayoutVacanciesImport
+      parentRoute: typeof LayoutImport
+    }
     '/_layout/': {
       preLoaderRoute: typeof LayoutIndexImport
+      parentRoute: typeof LayoutImport
+    }
+    '/_layout/jobs/$jobId': {
+      preLoaderRoute: typeof LayoutJobsJobIdImport
       parentRoute: typeof LayoutImport
     }
   }
@@ -118,7 +138,9 @@ export const routeTree = rootRoute.addChildren([
     LayoutAdminRoute,
     LayoutItemsRoute,
     LayoutSettingsRoute,
+    LayoutVacanciesRoute,
     LayoutIndexRoute,
+    LayoutJobsJobIdRoute,
   ]),
   AuthRoute,
   RecoverPasswordRoute,

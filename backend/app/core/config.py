@@ -37,6 +37,14 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8
     FRONTEND_HOST: str = "http://localhost:5173"
     ENVIRONMENT: Literal["local", "staging", "production"] = "local"
+    
+    
+    # Add Zoom settings
+    ZOOM_ACCOUNT_ID: str          
+    ZOOM_CLIENT_ID: str           
+    ZOOM_CLIENT_SECRET: str       
+    ZOOM_MEETING_DEFAULT_DURATION: int = 60  #(default: 60 minutes)
+
 
     BACKEND_CORS_ORIGINS: Annotated[
         list[AnyUrl] | str, BeforeValidator(parse_cors)

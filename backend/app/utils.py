@@ -3,14 +3,15 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
-
-import emails  # type: ignore
+import uuid
+from app.models import Candidate, Interview, InterviewMode
+import emails  
 import jwt
 from jinja2 import Template
 from jwt.exceptions import InvalidTokenError
-
 from app.core import security
 from app.core.config import settings
+from sqlmodel import Session, func, select
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -120,39 +121,84 @@ def verify_password_reset_token(token: str) -> str | None:
 
 ##################################################### Application status updates and Interview Emails #####################################################
 
-def generate_application_hired_email(email_to: str, candidate_name: str) -> EmailData:
+def get_next_round(candidate_id: int, db: Session) -> int:
+    result = db.execute(
+        select(func.max(Interview.interview_round)).where(Interview.candidate_id == candidate_id)
+    ).scalar_one_or_none()
+    return (result or 0) + 1
+
+def generate_application_hired_email(email_to: str, candidate=Candidate)-> EmailData:
     subject = f"You're Hired!"
     html_content = render_email_template(
         template_name="application_hired.html",
-        context={"candidate_name": candidate_name}
+        context={
+            "candidate_name": candidate.name,
+            "important_info": candidate.important_info 
+                 }
+        
     )
     return EmailData(html_content=html_content, subject=subject)
 
-def generate_application_rejected_email(email_to: str, candidate_name: str) -> EmailData:
+def generate_application_rejected_email(email_to: str, candidate: Candidate) -> EmailData:
     subject = "Application Status Update"
     html_content = render_email_template(
         template_name="application_rejected.html",
-        context={"candidate_name": candidate_name}
+        context={"candidate_name": candidate.name.capitalize(),
+                 "important_info":candidate.important_info }
     )
     return EmailData(html_content=html_content, subject=subject)
 
-def generate_interview_scheduled_email(email_to: str, candidate_name: str) -> EmailData:
-    subject = " Interview Scheduled"
+def generate_interview_scheduled_email(email_to: str, candidate_name: str, interview: Interview) -> EmailData:
+    subject = "Interview Scheduled"
+    
     html_content = render_email_template(
         template_name="interview_scheduled.html",
         context={
             "candidate_name": candidate_name,
-        
+            "interview_type": interview.interview_type,
+            "interview_mode": interview.interview_mode,
+            "start_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "duration": interview.duration,
+            "location": interview.location if interview.interview_mode == InterviewMode.IN_PERSON else "Online",
+            "zoom_join_url": interview.zoom_join_url if interview.interview_mode == InterviewMode.ONLINE else None,
+            "interview_round": interview.interview_round,
+            "notes": interview.notes
         }
     )
     return EmailData(html_content=html_content, subject=subject)
 
-def generate_additional_interview_requested_email(email_to: str, candidate_name: str) -> EmailData:
-    subject = f"{settings.PROJECT_NAME} - Additional Interview Round "
+def generate_interview_cancelled_email(email_to: str, candidate_name: str, interview: Interview) -> EmailData:
+    subject = "Interview Cancelled"
     html_content = render_email_template(
-        template_name="additional_interview_requested.html",
+        template_name="interview_cancelled.html",
         context={
             "candidate_name": candidate_name,
+            "interview_type": interview.interview_type,
+            "interview_round": interview.interview_round,
+            "previous_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "notes": interview.notes 
+
+        }
+    )
+    return EmailData(html_content=html_content, subject=subject)
+
+def generate_interview_rescheduled_email(email_to: str,candidate: Candidate,  interview: Interview) -> EmailData:
+    subject = "Interview Rescheduled"
+    
+    html_content = render_email_template(
+        template_name="interview_rescheduled.html",
+        context={
+            "interview": interview,
+            "candidate": candidate,
+            "candidate_name": candidate.name.capitalize(),
+            "interview_type": interview.interview_type if interview.interview_type != "other" else None,
+            "interview_mode": interview.interview_mode,
+            "new_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "duration": interview.duration,
+            "location": interview.location if interview.interview_mode == InterviewMode.IN_PERSON else "Online",
+            "zoom_join_url": interview.zoom_join_url if interview.interview_mode == InterviewMode.ONLINE else None,
+            "interview_round": interview.interview_round,
+            "notes": interview.notes
         }
     )
     return EmailData(html_content=html_content, subject=subject)

@@ -5,6 +5,7 @@ export const system = createSystem(defaultConfig, {
   globalCss: {
     html: {
       fontSize: "16px",
+      backgroundColor: "ui.bg",
     },
     body: {
       fontSize: "sm",
@@ -33,6 +34,11 @@ export const system = createSystem(defaultConfig, {
       fontSize: "xl",
       color: "ui.primary",
     },
+    h4: {
+      fontWeight: "bold",
+      fontSize: "md",
+      color: "ui.primary",
+    },
     ".card-root": {
     borderRadius: "10px",
     transition: "all 0.2s ease-in-out",
@@ -50,6 +56,7 @@ export const system = createSystem(defaultConfig, {
         ui: {
           main: { value: "#C9C7FF" },
           mauve: { value: "#C9C7FF" },
+          bg: { value: "rgb(179,179,179,0.1)" },
           primary: { value: "#1E1E1E" },
           secondary: { value: "#7DE2C9" },
           orange: { value: "#FFB58F" },

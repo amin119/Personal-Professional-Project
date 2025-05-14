@@ -1,37 +1,58 @@
-import { Box, Image } from "@chakra-ui/react";
+import { Box, Image} from "@chakra-ui/react";
+import { ReactNode, isValidElement } from "react";
 
 interface ButtonIconProps {
-  icon: string;
-  alt: string;
+  icon: ReactNode;
+  alt?: string;
   onClick?: () => void;
   bg?: string;
   hoverBg?: string;
   size?: number;
-    radius?: string;
+  radius?: string;
+  variant?: string;
 }
 
 const ButtonIcon = ({
   icon,
-  alt,
+  alt = "",
   onClick,
   hoverBg = "white",
-  bg="white2",
-  radius="50%",
+  bg = "white2",
+  radius = "50%",
   size = 25,
+  variant = "standard"
 }: ButtonIconProps) => {
-  return (
+  const content = isValidElement(icon) ? (
+    icon
+  ) : (
+    <Image src={icon as string} alt={alt} boxSize={`${size}px`} />
+  );
+
+  const commonProps = {
+    cursor: "pointer",
+    _hover: { bg: hoverBg },
+    _focus: { outline: "none" },
+    onClick,
+    "aria-label": alt,
+  };
+
+  return variant === "standard" ? (
+    <Box {...commonProps} bg={bg} borderRadius={radius} p={2}>
+      {content}
+    </Box>
+  ) : (
     <Box
-      as="button"
-      aria-label={alt}
-      bg={bg}
-      borderRadius={radius}
-      p={2}
-      cursor="pointer"
-      _hover={{ bg: hoverBg }}
-      _focus={{ outline: "none" }}
-      onClick={onClick}
+      {...commonProps}
+      display="flex"
+      width="85px"
+      height="40px"
+      padding="12px"
+      justifyContent="center"
+      alignItems="center"
+      borderRadius="14px"
+      backgroundColor="rgba(217, 217, 217, 0.30)"
     >
-      <Image src={icon} alt={alt} boxSize={`${size}px`} />
+      {content}
     </Box>
   );
 };

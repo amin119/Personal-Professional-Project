@@ -4,3 +4,6 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+.env
+backend/backend/scripts/fake_resumes/
+backend/app/alembic/versions/

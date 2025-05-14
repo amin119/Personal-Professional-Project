@@ -1,14 +1,13 @@
-import { Box, Flex} from "@chakra-ui/react";
+import { Box, Flex } from "@chakra-ui/react";
 import { Link } from "@tanstack/react-router";
 import { FiLogOut, FiUser } from "react-icons/fi";
 
 import useAuth from "@/hooks/useAuth";
-import avatar from "/assets/images/avatar.png";
 import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from "../ui/menu";
 import ButtonIcon from "../ui/buttonIcon";
 
 const UserMenu = () => {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
   const handleLogout = async () => {
     logout();
@@ -23,17 +22,23 @@ const UserMenu = () => {
               width="56px"
               height="56px"
               borderRadius="50%"
-              bgImage={`url(${avatar})`}
               bgSize="cover"
-              position="center"
+              bgColor={"#7DE2C9"}
               flexShrink={0}
+              display="flex" // To center the text fallback
+              alignItems="center" // To center the text fallback
+              justifyContent="center" // To center the text fallback
+              color="black" // Optional: if your avatar backgrounds are dark
+              fontWeight="bold" // Optional: for better visibility of initials
+              fontSize={"20px"}
+            >
+              {/* Display initials if no image or as a fallback concept */}
+              {(user?.full_name?.charAt(0).toUpperCase() ?? user?.email?.[0].toUpperCase() ?? "N")}
+            </Box>              <ButtonIcon
+              icon="/assets/icons/arrow-down.svg"
+              alt="arrow-down"
+              onClick={() => { }}
             />
-            <ButtonIcon
-            icon="/assets/icons/arrow-down.svg"
-            alt="arrow-down"
-            onClick={() => {}}
-          />
-            
           </Box>
         </MenuTrigger>
         <MenuContent>

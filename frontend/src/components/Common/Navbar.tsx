@@ -24,7 +24,7 @@ function Navbar() {
       top={0}
       boxShadow="md"
       marginY={4}
-      marginX={8}
+      marginX={6}
     >
       <Flex gap={2} align="center" flexShrink={0}>
         <Link to="/">
@@ -55,14 +55,14 @@ function Navbar() {
           <ButtonIcon
             icon="/assets/icons/notification.svg"
             alt="notifications"
-            onClick={() => {}}
-            
+            onClick={() => { }}
+
           />
           <ButtonIcon
             icon="/assets/icons/messages.svg"
             alt="messages"
-            onClick={() => {}}
-           
+            onClick={() => { }}
+
           />
         </Flex>
         <UserMenu />

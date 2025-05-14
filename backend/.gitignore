@@ -6,3 +6,5 @@ app.egg-info
 htmlcov
 .cache
 .venv
+alembic/versions/
+scripts/fake_resumes
