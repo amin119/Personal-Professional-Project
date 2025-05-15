@@ -33,7 +33,6 @@ def update_candidate_status(
     candidate.status = new_status
     candidate.is_approved = False 
     candidate.email_sent = False
-
     session.add(candidate)
     session.commit()
     
@@ -77,8 +76,6 @@ def send_approval_email(candidate_id: uuid.UUID, db: Session = Depends(get_db)):
         email_data = generate_application_hired_email(
             email_to=candidate.email,
             candidate=candidate,
-            
-            
         )
     elif candidate.status == ApplicationStatus.REJECTED:
         email_data = generate_application_rejected_email(
