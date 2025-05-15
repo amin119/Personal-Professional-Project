@@ -21,7 +21,7 @@ class ZoomService:
             raise Exception(f"Failed to get Zoom token: {response.text}")
         return response.json()["access_token"]
 
-    def create_meeting(self, topic: str, start_time: datetime, duration: int = 30) -> dict:
+    def create_meeting(self, topic: str, scheduled_date: datetime, duration: int = 30) -> dict:
         headers = {
             "Authorization": f"Bearer {self.access_token}",
             "Content-Type": "application/json"
@@ -30,7 +30,7 @@ class ZoomService:
         payload = {
             "topic": topic,
             "type": 2,
-            "start_time": start_time.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "scheduled_date": scheduled_date.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "duration": duration,
             "timezone": "UTC",
             "settings": {
@@ -60,7 +60,7 @@ class ZoomService:
 #     @staticmethod
 #     def create_meeting(
 #         topic: str,
-#         start_time: datetime,
+#         scheduled_date: datetime,
 #         duration: int = 60,
 #         password: str = None
 #     ) -> dict:
@@ -68,7 +68,7 @@ class ZoomService:
 #         Creates a Zoom meeting using JWT authentication
 #         Args:
 #             topic: Meeting topic
-#             start_time: datetime object for meeting start
+#             scheduled_date: datetime object for meeting start
 #             duration: Meeting duration in minutes
 #             password: Optional meeting password
 #         Returns:
@@ -82,7 +82,7 @@ class ZoomService:
 #             payload = {
 #                 "topic": topic,
 #                 "type": 2,  # Scheduled meeting
-#                 "start_time": start_time.isoformat(),
+#                 "scheduled_date": scheduled_date.isoformat(),
 #                 "duration": duration,
 #                 "timezone": "UTC",
 #                 "settings": {
@@ -176,7 +176,7 @@ class ZoomService:
 # #     @staticmethod
 # #     def create_meeting(
 # #         topic: str,
-# #         start_time: datetime,
+# #         scheduled_date: datetime,
 # #         duration: int = 60,
 # #         timezone: str = "UTC"
 # #     ) -> Optional[Dict]:
@@ -193,7 +193,7 @@ class ZoomService:
 # #         payload = {
 # #             "topic": topic,
 # #             "type": 2,  # Scheduled meeting
-# #             "start_time": start_time.isoformat(),
+# #             "scheduled_date": scheduled_date.isoformat(),
 # #             "duration": duration,
 # #             "timezone": timezone,
 # #             "settings": {

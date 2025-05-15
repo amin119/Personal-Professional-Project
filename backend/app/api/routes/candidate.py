@@ -149,7 +149,6 @@ def read_candidate_progress(
             invitation_sent=interview.invitation_sent,
             zoom_join_url=interview.zoom_join_url,
             zoom_start_url=interview.zoom_start_url,
-            start_time=interview.start_time,
             duration=interview.duration,
             is_approved=interview.is_approved,
             hr_id=interview.hr_id,

@@ -157,7 +157,7 @@ def generate_interview_scheduled_email(email_to: str, candidate_name: str, inter
             "candidate_name": candidate_name,
             "interview_type": interview.interview_type,
             "interview_mode": interview.interview_mode,
-            "start_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "scheduled_date": interview.scheduled_date.strftime("%A, %d %B %Y at %H:%M"),
             "duration": interview.duration,
             "location": interview.location if interview.interview_mode == InterviewMode.IN_PERSON else "Online",
             "zoom_join_url": interview.zoom_join_url if interview.interview_mode == InterviewMode.ONLINE else None,
@@ -175,7 +175,7 @@ def generate_interview_cancelled_email(email_to: str, candidate_name: str, inter
             "candidate_name": candidate_name,
             "interview_type": interview.interview_type,
             "interview_round": interview.interview_round,
-            "previous_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "previous_time": interview.scheduled_date.strftime("%A, %d %B %Y at %H:%M"),
             "notes": interview.notes 
 
         }
@@ -193,7 +193,7 @@ def generate_interview_rescheduled_email(email_to: str,candidate: Candidate,  in
             "candidate_name": candidate.name.capitalize(),
             "interview_type": interview.interview_type if interview.interview_type != "other" else None,
             "interview_mode": interview.interview_mode,
-            "new_time": interview.start_time.strftime("%A, %d %B %Y at %H:%M"),
+            "new_time": interview.scheduled_date.strftime("%A, %d %B %Y at %H:%M"),
             "duration": interview.duration,
             "location": interview.location if interview.interview_mode == InterviewMode.IN_PERSON else "Online",
             "zoom_join_url": interview.zoom_join_url if interview.interview_mode == InterviewMode.ONLINE else None,

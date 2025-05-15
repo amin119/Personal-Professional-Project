@@ -1,5 +1,5 @@
 from typing import List, Optional
-from app.models import ApplicationStatus, Candidate, Message, Interview
+from app.models import ApplicationStatus, Candidate, Message, Interview, User
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from app.api.deps import CurrentUser, SessionDep, get_db
@@ -10,8 +10,8 @@ from app.utils import (
     generate_application_rejected_email,
     send_email
 )
-from app.models import Candidate, ApplicationStatus
 
+from app.models import Candidate, ApplicationStatus
 router = APIRouter(prefix="/hr", tags=["hr"])
 
 @router.put("/update-status/{candidate_id}")
@@ -21,10 +21,30 @@ def update_candidate_status(
     session: SessionDep,
     current_user: CurrentUser
 ):
+    # Get the candidate
     candidate = session.get(Candidate, candidate_id)
     if not candidate:
         raise HTTPException(status_code=404, detail="Candidate not found")
 
+    # Authorization check - only admin or HR who has interviewed the candidate can update
+    if current_user.is_admin:
+        # Admin can always update
+        pass
+    else:
+        # Check if current user is HR who has interviewed this candidate
+        has_interviewed = session.exec(
+            select(Interview)
+            .where(Interview.candidate_id == candidate_id)
+            .where(Interview.hr_id == current_user.id)
+            .limit(1)
+        ).first()
+        
+        if not has_interviewed:
+            raise HTTPException(
+                status_code=403,
+                detail="Only admin or HR who has interviewed this candidate can update status"
+            )
+            
     # Validate status
     if new_status not in ApplicationStatus.__members__.values():
         raise HTTPException(status_code=400, detail="Invalid status value.")
@@ -44,6 +64,7 @@ def approve_candidate_status(
     session: SessionDep,
     current_user: CurrentUser
 ):
+    
     candidate = session.get(Candidate, candidate_id)
     if not candidate:
         raise HTTPException(status_code=404, detail="Candidate not found")
@@ -51,6 +72,11 @@ def approve_candidate_status(
     if not candidate.status:
         raise HTTPException(status_code=400, detail="Candidate status must be set before approval.")
 
+    if not  current_user.is_admin:
+        raise HTTPException(
+            status_code=403,
+            detail="Only admin can approve candidate status"
+        )
     candidate.is_approved = True
     session.add(candidate)
     session.commit()

@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import Enum, StrEnum
 from typing import List, Optional
 import uuid
-from pydantic import EmailStr, computed_field
+from pydantic import BaseModel, EmailStr, computed_field
 from sqlmodel import UUID, Field, Relationship, SQLModel, String
 
 # Shared properties
@@ -150,7 +150,6 @@ class InterviewBase(SQLModel):
     zoom_meeting_id: Optional[str] = None  # To store Zoom meeting ID if online
     zoom_join_url: Optional[str] = None    # To store Zoom join URL
     zoom_start_url: Optional[str] = None  # For host to start meeting
-    start_time: Optional[datetime]   # datetime
     duration: Optional[int]   # minutes
     is_approved: Optional[bool] = None
     
@@ -174,6 +173,9 @@ class InterviewRead(InterviewBase):
     candidate: Optional["CandidateRead"] = None  
     hr_id: uuid.UUID
     hr: Optional["UserPublic"] = None  
+    hr_name: Optional[str] = None
+    interview_type: Optional[str] = None
+    interview_mode: Optional[str] = None
 
 class InterviewUpdate(SQLModel, table=False):
     location: Optional[str] = None
@@ -184,9 +186,14 @@ class InterviewUpdate(SQLModel, table=False):
     zoom_meeting_id: Optional[str] = None  # To store Zoom meeting ID if online
     zoom_join_url: Optional[str] = None    # To store Zoom join URL
     zoom_start_url: Optional[str] = None  # For host to start meeting
-    start_time: Optional[datetime]   # datetime
     duration: Optional[int]   # minutes
     is_approved: Optional[bool] = None
+    
+class InterviewReschedule(BaseModel):
+    scheduled_date: Optional[datetime] = None
+    interview_mode: Optional[str] = None
+    location: Optional[str] = None
+    duration: Optional[int] = None
     
 class InterviewProgress(SQLModel):
     interview_mode: Optional [str]
@@ -199,7 +206,6 @@ class InterviewProgress(SQLModel):
     invitation_sent: Optional[bool]
     zoom_join_url: Optional[str]
     zoom_start_url: Optional[str]
-    start_time: Optional[datetime]
     duration: Optional[int]
     is_approved: Optional[bool]
     hr_id: Optional[uuid.UUID]
