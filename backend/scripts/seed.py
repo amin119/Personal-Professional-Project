@@ -130,7 +130,7 @@ def seed_interviews(session: Session, candidates: List[Candidate], n_per_candida
 
     for candidate in candidates:
         for _ in range(random.randint(0, n_per_candidate)):
-            start_time = datetime.now() + timedelta(days=random.randint(1, 30), hours=random.randint(9, 17))
+            scheduled_date = datetime.now() + timedelta(days=random.randint(1, 30), hours=random.randint(9, 17))
             interview = Interview(
                 id=uuid.uuid4(),
                 candidate_id=candidate.id,
@@ -141,7 +141,7 @@ def seed_interviews(session: Session, candidates: List[Candidate], n_per_candida
                 interview_round=random.randint(1, 3),
                 notes=fake.sentence(),
                 invitation_sent=random.choice([True, False]),
-                start_time=start_time,
+                scheduled_date=scheduled_date,
                 duration=random.choice([30, 45, 60]),
                 is_approved=random.choice([True, False, None])
             )

@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import Enum, StrEnum
 from typing import List, Optional
 import uuid
-from pydantic import EmailStr, computed_field
+from pydantic import BaseModel, EmailStr, computed_field
 from sqlmodel import UUID, Field, Relationship, SQLModel, String
 
 # Shared properties
@@ -43,6 +43,7 @@ class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
     items: list["Item"] = Relationship(back_populates="owner", cascade_delete=True)
+    interviews: list["Interview"] = Relationship(back_populates="hr") 
 
 
 # Properties to return via API, id is always required
@@ -138,10 +139,7 @@ class InterviewType(str, Enum):
     OTHER = "other"   
 
 class InterviewBase(SQLModel):
-    scheduled_date: datetime
-    location: str
-    interview_type: str = Field(default=InterviewType.INITIAL)
-    interview_round: int = Field(default=1)  # 1 for first, 2 for second, etc.
+    scheduled_date: Optional[datetime]
     location: Optional[str] = None
     interview_mode: Optional[str] = Field(default=InterviewMode.IN_PERSON)
     interview_type: Optional[str] = Field(default=InterviewType.INITIAL)
@@ -152,46 +150,67 @@ class InterviewBase(SQLModel):
     zoom_meeting_id: Optional[str] = None  # To store Zoom meeting ID if online
     zoom_join_url: Optional[str] = None    # To store Zoom join URL
     zoom_start_url: Optional[str] = None  # For host to start meeting
-    start_time: Optional[datetime]   # datetime
     duration: Optional[int]   # minutes
     is_approved: Optional[bool] = None
     
 class InterviewCreate(InterviewBase):
     candidate_id: uuid.UUID
+    hr_id: uuid.UUID
 
 class Interview(InterviewBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     candidate_id: uuid.UUID = Field(foreign_key="candidate.id", ondelete="CASCADE")
     candidate: Optional["Candidate"] = Relationship(back_populates="interviews")
+    hr_id: uuid.UUID = Field(foreign_key="user.id", ondelete="CASCADE")  
+    hr : Optional["User"] = Relationship(back_populates="interviews")
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)
 
 class InterviewRead(InterviewBase):
     id: uuid.UUID
+    scheduled_date: Optional [datetime]
     candidate_id: uuid.UUID
     candidate: Optional["CandidateRead"] = None  
+    hr_id: uuid.UUID
+    hr: Optional["UserPublic"] = None  
+    hr_name: Optional[str] = None
+    interview_type: Optional[str] = None
+    interview_mode: Optional[str] = None
 
 class InterviewUpdate(SQLModel, table=False):
     location: Optional[str] = None
     notes: Optional[str]= None 
+    interview_status: Optional[str] = None
     interview_type: Optional[str] =None
     invitation_sent: Optional[bool] = None
     zoom_meeting_id: Optional[str] = None  # To store Zoom meeting ID if online
     zoom_join_url: Optional[str] = None    # To store Zoom join URL
     zoom_start_url: Optional[str] = None  # For host to start meeting
-    start_time: Optional[datetime]   # datetime
     duration: Optional[int]   # minutes
     is_approved: Optional[bool] = None
     
-
-
+class InterviewReschedule(BaseModel):
+    scheduled_date: Optional[datetime] = None
+    interview_mode: Optional[str] = None
+    location: Optional[str] = None
+    duration: Optional[int] = None
+    
 class InterviewProgress(SQLModel):
-    interview_type: str
-    interview_round: int
-    status: str
-    scheduled_date: datetime
-    location: str
+    interview_mode: Optional [str]
+    interview_type: Optional [str]
+    interview_round: Optional[int]
+    status: Optional [str]
+    scheduled_date: Optional [datetime]
+    location: Optional [str]
     notes: Optional[str] = None
+    invitation_sent: Optional[bool]
+    zoom_join_url: Optional[str]
+    zoom_start_url: Optional[str]
+    duration: Optional[int]
+    is_approved: Optional[bool]
+    hr_id: Optional[uuid.UUID]
+    hr: Optional["UserPublic"]
+  
        
 
 ###############Model Candidate##########""""""
@@ -206,7 +225,7 @@ class Candidate(CandidateBase, table=True):
     resumes: str = Field(default=None, max_length=255)
     job_id: uuid.UUID = Field(foreign_key="job.id", nullable=False)
     job: Optional["Job"] = Relationship(back_populates="candidates")
-    applied_at: datetime = Field(default_factory=datetime.now)
+    applied_at: Optional[datetime] = Field(default_factory=datetime.now)
     status: str = Field(default=ApplicationStatus.APPLIED)
     interviews: list["Interview"] = Relationship(back_populates="candidate")  
     is_approved : bool = Field(default=False)
@@ -224,7 +243,7 @@ class CandidateCreate(CandidateBase):
 class CandidateRead(CandidateBase):
     id: uuid.UUID
     status: str  # Added status
-    applied_at: datetime  # Added applied_at
+    applied_at: Optional[datetime]  
 
 class CandidateReadFromJob(CandidateBase):
     job_id: uuid.UUID
@@ -244,26 +263,6 @@ class CandidateProgressResponse(SQLModel):
     completed_interviews: List[InterviewProgress]  
     upcoming_interviews: List[InterviewProgress]  
     next_step: str      
-
-##############Model Resume#######################
-
-class ResumeBase(SQLModel):
-    file_type: str = Field(max_length=50)
-    file_path: str = Field(default=None, max_length=255)
-    upload_date: datetime = Field(default_factory=datetime.now)
-
-class Resume(ResumeBase, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    candidate_id: uuid.UUID = Field(foreign_key="candidate.id",ondelete="CASCADE")
-    candidate: Optional["Candidate"] = Relationship(back_populates="resumes")
-
-class ResumeCreate(ResumeBase):
-    candidate_id: uuid.UUID
-
-class ResumeRead(ResumeBase):
-    id: uuid.UUID
-    candidate_id: uuid.UUID
-    
     
 ############ Model Job #######################
 class JobBase(SQLModel):
