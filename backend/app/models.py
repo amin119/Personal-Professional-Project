@@ -219,10 +219,10 @@ class CandidateBase(SQLModel):
     name: str = Field(max_length=255)
     email: str = Field(max_length=255, unique=True, index=True)
     phone_number: str = Field(max_length=30)
+    resume: str | None = Field(default=None, max_length=255, description="Path or URL to uploaded CV")
 
 class Candidate(CandidateBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    resumes: str = Field(default=None, max_length=255)
     job_id: uuid.UUID = Field(foreign_key="job.id", nullable=False)
     job: Optional["Job"] = Relationship(back_populates="candidates")
     applied_at: Optional[datetime] = Field(default_factory=datetime.now)
@@ -238,12 +238,14 @@ class Candidates(SQLModel):
     count: int
 
 class CandidateCreate(CandidateBase):
-    pass
+    job_id: uuid.UUID = Field(foreign_key="job.id")
+    resume: str | None = Field(default=None, max_length=255, description="Path or URL to uploaded CV")
 
 class CandidateRead(CandidateBase):
     id: uuid.UUID
     status: str  # Added status
     applied_at: Optional[datetime]  
+    resume: str | None = Field(default=None, max_length=255, description="Path or URL to uploaded CV")
 
 class CandidateReadFromJob(CandidateBase):
     job_id: uuid.UUID

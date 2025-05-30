@@ -34,6 +34,7 @@ import {
     Candidate,
     InterviewCreate,
     CandidateUpdate,
+    CandidateCreate,
     ApiError,
 } from "@/client";
 import {
@@ -44,6 +45,7 @@ import {
     FiCalendar,
     FiUser,
     FiShield,
+    FiPlus,
 } from "react-icons/fi";
 import { Field } from "@/components/ui/field";
 import { InputGroup } from "@/components/ui/input-group";
@@ -65,18 +67,24 @@ const statusOptions = [
 const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
-    const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
-    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null); const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
     const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
-    const { user } = useAuth();
-    // Form states
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const { user } = useAuth();    // Form states
     const [editForm, setEditForm] = useState({
         name: "",
         email: "",
         phone_number: "",
         status: "",
+    });
+
+    const [addForm, setAddForm] = useState({
+        name: "",
+        email: "",
+        phone_number: "",
+        resume: undefined as string | undefined,
     });
 
     const [scheduleForm, setScheduleForm] = useState({
@@ -87,6 +95,8 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
         duration: 60,
         notes: "",
     });
+
+    const [resumeFile, setResumeFile] = useState<File | null>(null);
 
     // Query client for invalidating queries
     const queryClient = useQueryClient();
@@ -248,6 +258,34 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
         },
     });
 
+    const createCandidateMutation = useMutation({
+        mutationFn: (data: CandidateCreate) =>
+            CandidatesService.createCandidate({ requestBody: data }),
+        onSuccess: () => {
+            toaster.create({
+                title: "Success",
+                description: "Candidate added successfully",
+                type: "success",
+            });
+            setIsAddModalOpen(false);
+            setAddForm({
+                name: "",
+                email: "",
+                phone_number: "",
+                resume: undefined,
+            });
+            // Invalidate and refetch candidates to show the new candidate
+            queryClient.invalidateQueries({ queryKey: ["candidates", jobId] });
+        },
+        onError: (error: ApiError) => {
+            toaster.create({
+                title: "Error",
+                description: `Failed to add candidate: ${error.message}`,
+                type: "error",
+            });
+        },
+    });
+
     // Helper functions
     const handleEditCandidate = (candidate: Candidate) => {
         setSelectedCandidate(candidate);
@@ -273,19 +311,20 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
         setIsScheduleModalOpen(true);
     };
 
+    const handleAddCandidate = () => {
+        setAddForm({
+            name: "",
+            email: "",
+            phone_number: "",
+            resume: undefined,
+        });
+        setIsAddModalOpen(true);
+    };
+
     const handleApproveCandidate = (candidate: Candidate) => {
         if (candidate.id) {
             approveCandidateMutation.mutate(candidate.id);
         }
-    };
-
-    const getStatusColor = (status: string) => {
-        const statusOption = statusOptions.find(option => option.value === status);
-        return statusOption?.color || "gray";
-    };
-
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString();
     };
 
     const handleSubmitEdit = () => {
@@ -340,6 +379,61 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
         }
     };
 
+    const handleResumeChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] || null;
+        setResumeFile(file);
+        if (file) {
+            // TODO: Replace with actual upload logic (e.g., to S3 or backend endpoint)
+            // For now, just use file.name as a placeholder
+            setAddForm((prev) => ({ ...prev, resume: file.name }));
+        } else {
+            setAddForm((prev) => ({ ...prev, resume: undefined }));
+        }
+    };
+
+    const handleSubmitAdd = async () => {
+        if (!addForm.name || !addForm.email || !addForm.phone_number) {
+            toaster.create({
+                title: "Error",
+                description: "Please fill in all required fields",
+                type: "error",
+            });
+            return;
+        }
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(addForm.email)) {
+            toaster.create({
+                title: "Error",
+                description: "Please enter a valid email address",
+                type: "error",
+            });
+            return;
+        }
+        let resumePath = addForm.resume;
+        if (resumeFile) {
+            // TODO: Upload file and get URL/path
+            // Simulate upload delay
+            // resumePath = await uploadResume(resumeFile);
+            resumePath = resumeFile.name; // Placeholder
+        }
+        const candidateData: CandidateCreate = {
+            ...addForm,
+            job_id: jobId,
+            resume: resumePath,
+        };
+        createCandidateMutation.mutate(candidateData);
+    };
+
+    const getStatusColor = (status: string) => {
+        const statusOption = statusOptions.find(option => option.value === status);
+        return statusOption?.color || "gray";
+    };
+
+    const formatDate = (dateString: string) => {
+        return new Date(dateString).toLocaleDateString();
+    };
+
     if (isLoading) {
         return (
             <Flex justify="center" align="center" height="400px">
@@ -364,9 +458,24 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
                 <Card.Header>
                     <Flex justify="space-between" align="center">
                         <Heading size="lg">Candidate Management</Heading>
-                        <Badge colorScheme="blue" fontSize="md" px={3} py={1}>
-                            {filteredCandidates.length} Candidates
-                        </Badge>
+                        <HStack gap={3}>
+                            <Badge colorScheme="blue" fontSize="md" px={3} py={1}>
+                                {filteredCandidates.length} Candidates
+                            </Badge>
+                            <Button
+                                colorScheme="blue"
+                                variant="solid"
+                                size="sm"
+                                onClick={handleAddCandidate}
+                                fontWeight="semibold"
+                                borderRadius="md"
+                                px={4}
+                                py={2}
+                                boxShadow="sm"
+                            >
+                                <FiPlus style={{ marginRight: 6 }} /> Add Candidate
+                            </Button>
+                        </HStack>
                     </Flex>
                 </Card.Header>
                 <Card.Body>
@@ -776,6 +885,89 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
                         >
                             Schedule Interview
                         </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </DialogRoot>
+
+            {/* Add Candidate Modal */}
+            <DialogRoot open={isAddModalOpen} onOpenChange={() => setIsAddModalOpen(false)}>
+                <DialogContent maxW="sm" borderRadius="lg" boxShadow="2xl" bg="white" p={{ base: 4, md: 8 }}>
+                    <DialogHeader>
+                        <DialogTitle fontSize="2xl" fontWeight="bold" color="blue.900">Add New Candidate</DialogTitle>
+                    </DialogHeader>
+                    <DialogCloseTrigger />
+                    <DialogBody py={6} bg="gray.50" borderRadius="md">
+                        <VStack gap={5} align="stretch">
+                            <Field label={<Text fontWeight="semibold" color="gray.700">Full Name <Text as="span" color="red.400">*</Text></Text>}>
+                                <Input
+                                    value={addForm.name}
+                                    onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
+                                    placeholder="Enter candidate's full name"
+                                    focusRingColor={"blue.400"}
+                                    size="md"
+                                    autoFocus
+                                />
+                            </Field>
+                            <Field label={<Text fontWeight="semibold" color="gray.700">Email <Text as="span" color="red.400">*</Text></Text>}>
+                                <Input
+                                    type="email"
+                                    value={addForm.email}
+                                    onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
+                                    placeholder="Enter email address"
+                                    focusRingColor="blue.400"
+                                    size="md"
+                                />
+                            </Field>
+                            <Field label={<Text fontWeight="semibold" color="gray.700">Phone Number <Text as="span" color="red.400">*</Text></Text>}>
+                                <Input
+                                    value={addForm.phone_number}
+                                    onChange={(e) => setAddForm({ ...addForm, phone_number: e.target.value })}
+                                    placeholder="Enter phone number"
+                                    focusRingColor="blue.400"
+                                    size="md"
+                                />
+                            </Field>
+                            <Field label={<Text fontWeight="semibold" color="gray.700">Resume (CV)</Text>}>
+                                <Flex align="center" gap={3} flex={'1'} flexWrap={'wrap'}>
+                                    <Input
+                                        type="file"
+                                        accept=".pdf,.doc,.docx"
+                                        onChange={handleResumeChange}
+                                        size="md"
+                                        bg="white"
+                                        borderColor="gray.200"
+                                        borderRadius="md"
+                                        px={2}
+                                    />
+                                    {addForm.resume && (
+                                        <Badge colorScheme="green" fontSize="sm" px={2} py={1} borderRadius="md">
+                                            {addForm.resume}
+                                        </Badge>
+                                    )}
+                                </Flex>
+                                <Text fontSize="xs" color="gray.500" mt={1}>
+                                    Accepted: PDF, DOC, DOCX. Max 5MB.
+                                </Text>
+                            </Field>
+                        </VStack>
+                    </DialogBody>
+                    <DialogFooter mt={2} flex={'1'} justifyContent="center" flexWrap={'wrap'}>
+                        <Button
+                            type="button"
+                            colorScheme="blue"
+                            onClick={handleSubmitAdd}
+                            loading={createCandidateMutation.isPending}
+                            borderRadius="md"
+                            px={6}
+                            fontWeight="bold"
+                            boxShadow="md"
+                        >
+                            Add Candidate
+                        </Button>
+                        <Button type="button" variant="ghost" onClick={() => setIsAddModalOpen(false)} borderRadius="md" px={5}>
+                            Cancel
+                        </Button>
+
                     </DialogFooter>
                 </DialogContent>
             </DialogRoot>

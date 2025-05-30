@@ -3,9 +3,10 @@ import React from "react";
 
 interface CardProps {
   title: string;
-  number?: number; // Use lowercase 'number' type
-  color?: "ui.secondary" | "ui.main" | "ui.orange" | "ui.green"| "ui.primary";
+  number?: number;
+  color?: "ui.secondary" | "ui.main" | "ui.orange" | "ui.green" | "ui.primary";
   children?: React.ReactNode;
+  isMobile?: boolean;
 }
 
 export const TitleCard: React.FC<CardProps> = ({
@@ -13,42 +14,51 @@ export const TitleCard: React.FC<CardProps> = ({
   number,
   color = "ui.secondary",
   children,
+  isMobile = false,
   ...rest
 }) => {
   return (
     <Box
-      w="240px"
-      h="52px"
-      flexShrink={0}
-      className="card-root"
-      _hover={{
-        transform: "translateY(0px)",
-        boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.1)",
-      }}
+      w="100%"
+      h="auto"
+      py={{ base: 1, md: 2 }}
       display="flex"
       justifyContent="space-between"
       alignItems="center"
-      borderRadius="6px"
-      borderTop="8px solid"
-      borderTopColor={color}
-      px={4}
       {...rest}
     >
-      <Text fontSize="md" fontWeight="bold">
-        {title}
-      </Text>
+      <Box>
+        <Text
+          fontSize={{ base: "sm", md: "md" }}
+          fontWeight="bold"
+          color="gray.700"
+          mb={1}
+          lineHeight="1.2"
+        >
+          {title}
+        </Text>
+        <Box
+          w={{ base: "20px", md: "24px" }}
+          h="3px"
+          borderRadius="full"
+          bg={color}
+        />
+      </Box>
 
       <Box
-        w="25px"
-        h="25px"
+        minW={{ base: "28px", md: "32px" }}
+        h={{ base: "28px", md: "32px" }}
+        px={2}
         display="flex"
         alignItems="center"
         justifyContent="center"
-        borderRadius="7px"
-        bg="rgba(217, 217, 217, 1)"
+        borderRadius="full"
+        bg="gray.100"
+        border="1px solid"
+        borderColor="gray.200"
       >
-        <Text fontSize="sm">
-          {number !== undefined ? number.toString() : ""}
+        <Text fontSize={{ base: "xs", md: "sm" }} fontWeight="medium" color="gray.700">
+          {number !== undefined ? number.toString() : "0"}
         </Text>
       </Box>
 

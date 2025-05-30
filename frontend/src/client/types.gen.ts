@@ -23,8 +23,11 @@ export type Candidate = {
   name: string
   email: string
   phone_number: string
+  /**
+   * Path or URL to uploaded CV
+   */
+  resume?: string | null
   id?: string
-  resumes?: string
   job_id: string
   applied_at?: string | null
   status?: string
@@ -44,6 +47,11 @@ export type CandidateCreate = {
   name: string
   email: string
   phone_number: string
+  /**
+   * Path or URL to uploaded CV
+   */
+  resume?: string | null
+  job_id: string
 }
 
 export type CandidateProgressResponse = {
@@ -59,6 +67,10 @@ export type CandidateRead = {
   name: string
   email: string
   phone_number: string
+  /**
+   * Path or URL to uploaded CV
+   */
+  resume?: string | null
   id: string
   status: string
   applied_at: string | null
