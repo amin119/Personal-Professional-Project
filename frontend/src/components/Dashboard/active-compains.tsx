@@ -133,10 +133,24 @@ const ActiveCampaigns = () => {
         <Link fontSize="md" color="ui.primary" fontWeight="medium" href="/vacancies" _hover={{ textDecoration: "underline" }} marginRight={16}>
           See all →
         </Link>
-      </Flex>
-
-      <Flex mt={4} gap="4" flexWrap="wrap">
-        {campaigns.length === 0 && !isLoading && <Text>No active campaigns found.</Text>}
+      </Flex>      <Box
+        mt={4}
+        display="grid"
+        gridTemplateColumns={{
+          base: "1fr",
+          sm: "repeat(2, 1fr)",
+          md: "repeat(3, 1fr)",
+          lg: "repeat(4, 1fr)",
+          xl: "repeat(4, 1fr)"
+        }}
+        gap="4"
+        w="100%"
+      >
+        {campaigns.length === 0 && !isLoading && (
+          <Box gridColumn="1 / -1">
+            <Text>No active campaigns found.</Text>
+          </Box>
+        )}
         {campaigns.map((card, index) => (
           <JobCard
             key={card.id || index}
@@ -148,7 +162,7 @@ const ActiveCampaigns = () => {
             color={colors[index % colors.length]}
           />
         ))}
-      </Flex>
+      </Box>
 
       {selectedJobForToggle && (
         <DialogRoot

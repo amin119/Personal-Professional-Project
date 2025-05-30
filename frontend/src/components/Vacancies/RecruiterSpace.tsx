@@ -176,15 +176,32 @@ const RecruiterSpace = () => {
                 <Text color="red.500">{error}</Text>
             </Flex>
         );
-    }
-
-    return (
-        <Box p={4}>
+    } return (
+        <Box p={4} w="100%" maxW="100dvw" overflowX="hidden" >
             <Text fontSize="2xl" fontWeight="bold" mb={6}>
                 Recruiter Space - All Job Positions
             </Text>
-            <Flex mt={4} gap="4" flexWrap="wrap">
-                {jobs.length === 0 && !isLoading && <Text>No job positions found.</Text>}
+            <Box
+                mt={4}
+                display="grid"
+                gridTemplateColumns={{
+                    base: "1fr",
+                    sm: "repeat(2, 1fr)",
+                    md: "repeat(2, 1fr)",
+                    lg: "repeat(3, 1fr)",
+                    xl: "repeat(3, 1fr)",
+                    "2xl": "repeat(4, 1fr)"
+                }}
+                gap={{ base: "3", md: "4", lg: "6" }}
+                w="90%"
+                maxW="100%"
+                overflowX="hidden"
+            >
+                {jobs.length === 0 && !isLoading && (
+                    <Box gridColumn="1 / -1">
+                        <Text>No job positions found.</Text>
+                    </Box>
+                )}
                 {jobs.map((job, index) => (
                     <JobCard
                         key={job.id}
@@ -201,7 +218,7 @@ const RecruiterSpace = () => {
                         color={index % 4 == 0 ? "ui.green" : index % 4 == 1 ? "ui.secondary" : index % 4 == 2 ? "ui.orange" : "ui.main"}
                     />
                 ))}
-            </Flex>
+            </Box>
 
             {/* Toggle Active Status Confirmation Modal */}
             {selectedJobForToggle && (

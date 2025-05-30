@@ -16,7 +16,7 @@ load_dotenv()
 router = APIRouter(prefix="/interviews", tags=["interviews"])
 
 @router.post("/schedule")
-def schedule_interview(interview_data: InterviewCreate, db: Session = Depends(get_db)):
+def schedule_interview(interview_data: InterviewCreate, current_user: CurrentUser, db: Session = Depends(get_db)):
     """
     Schedule a new interview for a candidate.
     
@@ -40,13 +40,13 @@ def schedule_interview(interview_data: InterviewCreate, db: Session = Depends(ge
     interview = Interview.model_validate(interview_data)
     
     # For admin users only - allow assigning other HRs
-    if CurrentUser.is_admin and interview_data.hr_id:
+    if current_user.is_superuser and interview_data.hr_id:
         interview.hr_id = interview_data.hr_id
         # Verify HR exists
         if not db.get(User, interview_data.hr_id):
             raise HTTPException(status_code=404, detail="Specified HR user not found")
     else:
-        interview.hr_id = CurrentUser.id
+        interview.hr_id = current_user.id
     if interview_data.notes is None:
         interview.notes = None
     

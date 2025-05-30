@@ -17,6 +17,7 @@ import {
 } from "@chakra-ui/react";
 import { IoArrowBack } from "react-icons/io5";
 import CandidatesTab from "@/components/Vacancies/CandidatesTab"; // Import CandidatesTab
+import CandidateManagementTab from "@/components/Vacancies/CandidateManagementTab"; // Import CandidateManagementTab
 
 export const Route = createFileRoute("/_layout/jobs/$jobId")({
     component: JobDetailsPage,
@@ -61,6 +62,18 @@ function PipelineTab({ jobId }: PipelineTabProps) {
     return (
         <Box pt={4}>
             <CandidatesTab jobId={jobId} />
+        </Box>
+    );
+}
+
+interface CandidateManagementTabProps {
+    jobId: string;
+}
+
+function CandidateManagementTabComponent({ jobId }: CandidateManagementTabProps) {
+    return (
+        <Box pt={4}>
+            <CandidateManagementTab jobId={jobId} />
         </Box>
     );
 }
@@ -116,19 +129,22 @@ function JobDetailsPage() {
                 Back to Jobs
             </Button>
 
-            <VStack gap={6} align="stretch">
-                <Tabs.Root defaultValue="details">
-                    <Tabs.List>
-                        <Tabs.Trigger value="details">Job Details</Tabs.Trigger>
-                        <Tabs.Trigger value="pipeline">Pipeline</Tabs.Trigger>
-                    </Tabs.List>
-                    <Tabs.Content value="details">
-                        <JobDetailsTab job={job} />
-                    </Tabs.Content>
-                    <Tabs.Content value="pipeline">
-                        <PipelineTab jobId={jobId} />
-                    </Tabs.Content>
-                </Tabs.Root>
+            <VStack gap={6} align="stretch">                <Tabs.Root defaultValue="details">
+                <Tabs.List>
+                    <Tabs.Trigger value="details">Job Details</Tabs.Trigger>
+                    <Tabs.Trigger value="pipeline">Pipeline</Tabs.Trigger>
+                    <Tabs.Trigger value="candidates">Candidate Management</Tabs.Trigger>
+                </Tabs.List>
+                <Tabs.Content value="details">
+                    <JobDetailsTab job={job} />
+                </Tabs.Content>
+                <Tabs.Content value="pipeline">
+                    <PipelineTab jobId={jobId} />
+                </Tabs.Content>
+                <Tabs.Content value="candidates">
+                    <CandidateManagementTabComponent jobId={jobId} />
+                </Tabs.Content>
+            </Tabs.Root>
             </VStack>
         </Box>
     );

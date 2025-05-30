@@ -18,6 +18,8 @@ import type {
   CandidatesReadCandidatesByNameResponse,
   CandidatesReadCandidatesByJobData,
   CandidatesReadCandidatesByJobResponse,
+  CandidatesReadCandidateProgressData,
+  CandidatesReadCandidateProgressResponse,
   HrUpdateCandidateStatusData,
   HrUpdateCandidateStatusResponse,
   HrApproveCandidateStatusData,
@@ -39,6 +41,14 @@ import type {
   InterviewsApproveInterviewStatusResponse,
   InterviewsSendInterviewEmailData,
   InterviewsSendInterviewEmailResponse,
+  InterviewsMarkInterviewCompletedData,
+  InterviewsMarkInterviewCompletedResponse,
+  InterviewsGetInterviewsData,
+  InterviewsGetInterviewsResponse,
+  InterviewsUpdateInterviewStatusData,
+  InterviewsUpdateInterviewStatusResponse,
+  InterviewsAppendInterviewNotesData,
+  InterviewsAppendInterviewNotesResponse,
   ItemsReadItemsData,
   ItemsReadItemsResponse,
   ItemsCreateItemData,
@@ -257,6 +267,34 @@ export class CandidatesService {
       },
     })
   }
+
+  /**
+   * Read Candidate Progress
+   * Get candidate's application progress including interview status with complete details.
+   * Returns:
+   * - Candidate basic info
+   * - Completed interviews (all details + HR info)
+   * - Upcoming interviews (all details + HR info)
+   * - Next step in the process
+   * @param data The data for the request.
+   * @param data.id
+   * @returns CandidateProgressResponse Successful Response
+   * @throws ApiError
+   */
+  public static readCandidateProgress(
+    data: CandidatesReadCandidateProgressData,
+  ): CancelablePromise<CandidatesReadCandidateProgressResponse> {
+    return __request(OpenAPI, {
+      method: "GET",
+      url: "/api/v1/candidate/{id}/progress",
+      path: {
+        id: data.id,
+      },
+      errors: {
+        422: "Validation Error",
+      },
+    })
+  }
 }
 
 export class HrService {
@@ -386,6 +424,20 @@ export class HrService {
 export class InterviewsService {
   /**
    * Schedule Interview
+   * Schedule a new interview for a candidate.
+   *
+   * This endpoint allows HR users to schedule interviews. By default, the currently authenticated
+   * user will be set as the interviewing HR. Admin users can optionally specify another HR.
+   *
+   * For online interviews, automatically creates a Zoom meeting and stores the connection details.
+   *
+   * Parameters:
+   * - interview_data: Interview creation data (candidate_id, schedule, type, etc.)
+   * - db: Database session
+   * - current_user: Authenticated user (auto-injected)
+   *
+   * Returns:
+   * - The newly created interview with all details
    * @param data The data for the request.
    * @param data.requestBody
    * @returns unknown Successful Response
@@ -407,17 +459,22 @@ export class InterviewsService {
 
   /**
    * Reschedule Interview
+   * Reschedule interview details
+   * - Updates: date, mode, location, and/or duration
+   * - Handles Zoom meeting creation/cleanup for online meetings
+   * - Only allows changes by assigned HR or admin
+   * - Automatically sets status to RESCHEDULED when changes occur
    * @param data The data for the request.
    * @param data.interviewId
    * @param data.requestBody
-   * @returns unknown Successful Response
+   * @returns InterviewRead Successful Response
    * @throws ApiError
    */
   public static rescheduleInterview(
     data: InterviewsRescheduleInterviewData,
   ): CancelablePromise<InterviewsRescheduleInterviewResponse> {
     return __request(OpenAPI, {
-      method: "PUT",
+      method: "PATCH",
       url: "/api/v1/interviews/{interview_id}/reschedule",
       path: {
         interview_id: data.interviewId,
@@ -432,6 +489,11 @@ export class InterviewsService {
 
   /**
    * Cancel Interview
+   * Cancel an existing interview.
+   *
+   * Only allows:
+   * - The HR who originally scheduled the interview
+   * - Users with admin privileges
    * @param data The data for the request.
    * @param data.interviewId
    * @returns unknown Successful Response
@@ -502,6 +564,150 @@ export class InterviewsService {
       path: {
         interview_id: data.interviewId,
       },
+      errors: {
+        422: "Validation Error",
+      },
+    })
+  }
+
+  /**
+   * Mark Interview Completed
+   * Mark an interview as COMPLETED (status-only update).
+   *
+   * Only allows:
+   * - The HR who originally scheduled the interview
+   * - Users with admin privileges
+   * @param data The data for the request.
+   * @param data.interviewId
+   * @returns Interview Successful Response
+   * @throws ApiError
+   */
+  public static markInterviewCompleted(
+    data: InterviewsMarkInterviewCompletedData,
+  ): CancelablePromise<InterviewsMarkInterviewCompletedResponse> {
+    return __request(OpenAPI, {
+      method: "PATCH",
+      url: "/api/v1/interviews/interviews/{interview_id}/complete",
+      path: {
+        interview_id: data.interviewId,
+      },
+      errors: {
+        422: "Validation Error",
+      },
+    })
+  }
+
+  /**
+   * Get Interviews
+   * Get interviews with filters:
+   * - For admin/HR: all interviews
+   * - For candidates: all interviews (internal app special case)
+   *
+   * Optional filters:
+   * - hr_id: Filter by HR
+   * - candidate_id: Filter by candidate
+   * - status: Filter by interview status
+   * - start_date/end_date: Date range filter
+   * - include_cancelled: Include cancelled interviews
+   * - upcoming_only: Only future interviews
+   * - past_only: Only past interviews
+   * - candidate_name: Filter by candidate name (partial match)
+   * - hr_name: Filter by HR name (partial match)
+   * - interview_type: Filter by interview type
+   * - interview_mode: Filter by interview mode
+   * @param data The data for the request.
+   * @param data.hrId
+   * @param data.candidateId
+   * @param data.status
+   * @param data.startDate
+   * @param data.endDate
+   * @param data.includeCancelled
+   * @param data.upcomingOnly
+   * @param data.pastOnly
+   * @param data.candidateName
+   * @param data.hrName
+   * @param data.interviewType
+   * @param data.interviewMode
+   * @returns InterviewRead Successful Response
+   * @throws ApiError
+   */
+  public static getInterviews(
+    data: InterviewsGetInterviewsData = {},
+  ): CancelablePromise<InterviewsGetInterviewsResponse> {
+    return __request(OpenAPI, {
+      method: "GET",
+      url: "/api/v1/interviews/",
+      query: {
+        hr_id: data.hrId,
+        candidate_id: data.candidateId,
+        status: data.status,
+        start_date: data.startDate,
+        end_date: data.endDate,
+        include_cancelled: data.includeCancelled,
+        upcoming_only: data.upcomingOnly,
+        past_only: data.pastOnly,
+        candidate_name: data.candidateName,
+        hr_name: data.hrName,
+        interview_type: data.interviewType,
+        interview_mode: data.interviewMode,
+      },
+      errors: {
+        422: "Validation Error",
+      },
+    })
+  }
+
+  /**
+   * Update Interview Status
+   * Update interview status (with optional notes)
+   * - Requires authentication
+   * - Only HR/admin can update status
+   * - Validates status transitions
+   * @param data The data for the request.
+   * @param data.interviewId
+   * @param data.requestBody
+   * @returns InterviewRead Successful Response
+   * @throws ApiError
+   */
+  public static updateInterviewStatus(
+    data: InterviewsUpdateInterviewStatusData,
+  ): CancelablePromise<InterviewsUpdateInterviewStatusResponse> {
+    return __request(OpenAPI, {
+      method: "PATCH",
+      url: "/api/v1/interviews/interviews/{interview_id}/status",
+      path: {
+        interview_id: data.interviewId,
+      },
+      body: data.requestBody,
+      mediaType: "application/json",
+      errors: {
+        422: "Validation Error",
+      },
+    })
+  }
+
+  /**
+   * Append Interview Notes
+   * Update interview notes
+   * - Appends by default (can overwrite with append=False)
+   * - Maintains note history
+   * @param data The data for the request.
+   * @param data.interviewId
+   * @param data.requestBody
+   * @returns InterviewRead Successful Response
+   * @throws ApiError
+   */
+  public static appendInterviewNotes(
+    data: InterviewsAppendInterviewNotesData,
+  ): CancelablePromise<InterviewsAppendInterviewNotesResponse> {
+    return __request(OpenAPI, {
+      method: "PATCH",
+      url: "/api/v1/interviews/interviews/{interview_id}/notes",
+      path: {
+        interview_id: data.interviewId,
+      },
+      body: data.requestBody,
+      mediaType: "application/json",
       errors: {
         422: "Validation Error",
       },

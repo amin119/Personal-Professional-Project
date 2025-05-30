@@ -84,6 +84,10 @@ But it would be only to clean them up, leaving them won't really have any effect
 ./scripts/generate-client.sh
 ```
 
+```bash
+node scripts/generate-client-node.js
+```
+
 - Commit the changes.
 
 ### Manually

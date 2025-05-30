@@ -1,4 +1,4 @@
-import { Box, Image} from "@chakra-ui/react";
+import { Box, Image } from "@chakra-ui/react";
 import { ReactNode, isValidElement } from "react";
 
 interface ButtonIconProps {
@@ -27,17 +27,26 @@ const ButtonIcon = ({
   ) : (
     <Image src={icon as string} alt={alt} boxSize={`${size}px`} />
   );
-
   const commonProps = {
     cursor: "pointer",
-    _hover: { bg: hoverBg },
+    _hover: { bg: variant === "standard" ? "gray.100" : hoverBg },
     _focus: { outline: "none" },
     onClick,
     "aria-label": alt,
+    transition: "background-color 0.2s",
   };
-
   return variant === "standard" ? (
-    <Box {...commonProps} bg={bg} borderRadius={radius} p={2}>
+    <Box
+      {...commonProps}
+      bg={bg}
+      borderRadius={radius}
+      p={1.5}
+      display="flex"
+      alignItems="center"
+      justifyContent="center"
+      minW="32px"
+      minH="32px"
+    >
       {content}
     </Box>
   ) : (
