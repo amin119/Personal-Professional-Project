@@ -47,6 +47,13 @@ def delete_all_data(session: Session):
 
 # --- User Seeding ---
 def seed_users(session: Session, n: int = 5):
+    superUser = User(
+        is_superuser=True,
+        email=os.getenv("FIRST_SUPERUSER"),
+        hashed_password=get_password_hash(os.getenv("FIRST_SUPERUSER_PASSWORD", "password123")),
+    )
+    session.add(superUser)
+    session.commit()
     """Seeds non-superuser users into the database."""
     users = []
     for _ in range(n):

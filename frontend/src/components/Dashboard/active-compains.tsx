@@ -105,8 +105,6 @@ const ActiveCampaigns = () => {
     }
   };
 
-  console.log("Campaigns:", campaigns);
-
   if (isLoading) {
     return (
       <Flex justifyContent="center" alignItems="center" height="200px">

@@ -67,7 +67,7 @@ export const ApplicantCard: React.FC<CardProps> = ({ candidate }) => {
                 boxSize="12px"
                 mr={1}
               />
-              <Text fontSize="xs">{getElapsedTime(candidateAppliedAt)}</Text>
+              <Text fontSize="xs">{getElapsedTime(candidateAppliedAt ?? undefined)}</Text>
             </Flex>
           </Flex>
         </VStack>

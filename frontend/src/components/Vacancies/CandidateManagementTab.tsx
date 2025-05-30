@@ -43,6 +43,7 @@ import {
     FiMail,
     FiCalendar,
     FiUser,
+    FiShield,
 } from "react-icons/fi";
 import { Field } from "@/components/ui/field";
 import { InputGroup } from "@/components/ui/input-group";
@@ -183,6 +184,33 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
         },
     });
 
+    const approveCandidateMutation = useMutation({
+        mutationFn: (candidateId: string) => HrService.approveCandidateStatus({ candidateId }),
+        onSuccess: () => {
+            toaster.create({
+                title: "Success",
+                description: "Candidate status approved successfully",
+                type: "success",
+            });
+            // Invalidate and refetch candidates to show updated approval status
+            queryClient.invalidateQueries({ queryKey: ["candidates", jobId] });
+        },
+        onError: (error: any) => {
+            console.error("Approval error:", error);
+            let errorMessage = "Failed to approve candidate status";
+            if (error.body?.detail) {
+                errorMessage = error.body.detail;
+            } else if (error.message) {
+                errorMessage = `Failed to approve: ${error.message}`;
+            }
+            toaster.create({
+                title: "Error",
+                description: errorMessage,
+                type: "error",
+            });
+        },
+    });
+
     const scheduleInterviewMutation = useMutation({
         mutationFn: (data: any) => InterviewsService.scheduleInterview({ requestBody: data }),
         onSuccess: () => {
@@ -240,11 +268,15 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
     const handleEmailCandidate = (candidate: Candidate) => {
         setSelectedCandidate(candidate);
         setIsEmailModalOpen(true);
-    };
-
-    const handleScheduleInterview = (candidate: Candidate) => {
+    }; const handleScheduleInterview = (candidate: Candidate) => {
         setSelectedCandidate(candidate);
         setIsScheduleModalOpen(true);
+    };
+
+    const handleApproveCandidate = (candidate: Candidate) => {
+        if (candidate.id) {
+            approveCandidateMutation.mutate(candidate.id);
+        }
     };
 
     const getStatusColor = (status: string) => {
@@ -416,18 +448,28 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
                                                     {candidate.phone_number || "No phone"}
                                                 </Text>
                                             </VStack>
-                                        </Table.Cell>
-                                        <Table.Cell>
-                                            <Badge colorScheme={getStatusColor(candidate.status || "applied")}>
-                                                {statusOptions.find(s => s.value === candidate.status)?.label || candidate.status}
-                                            </Badge>
+                                        </Table.Cell>                                        <Table.Cell>
+                                            <VStack align="start" gap={1}>
+                                                <Badge colorScheme={getStatusColor(candidate.status || "applied")}>
+                                                    {statusOptions.find(s => s.value === candidate.status)?.label || candidate.status}
+                                                </Badge>
+                                                {/* Show approval status for hired/rejected candidates */}
+                                                {(candidate.status === "hired" || candidate.status === "rejected") && (
+                                                    <Badge
+                                                        size="sm"
+                                                        colorScheme={candidate.is_approved ? "green" : "orange"}
+                                                        variant="outline"
+                                                    >
+                                                        {candidate.is_approved ? "✓ Approved" : "⏳ Pending Approval"}
+                                                    </Badge>
+                                                )}
+                                            </VStack>
                                         </Table.Cell>
                                         <Table.Cell>
                                             <Text fontSize="sm">
                                                 {candidate.applied_at ? formatDate(candidate.applied_at) : "N/A"}
                                             </Text>
-                                        </Table.Cell>
-                                        <Table.Cell>
+                                        </Table.Cell>                                        <Table.Cell>
                                             <HStack gap={2}>
                                                 <IconButton
                                                     aria-label="Edit candidate"
@@ -453,6 +495,21 @@ const CandidateManagementTab: React.FC<CandidateManagementTabProps> = ({ jobId }
                                                 >
                                                     <FiCalendar />
                                                 </IconButton>
+                                                {/* Approval button - only for super users and specific statuses */}
+                                                {user?.is_superuser &&
+                                                    (candidate.status === "hired" || candidate.status === "rejected") &&
+                                                    !candidate.is_approved && (
+                                                        <IconButton
+                                                            aria-label="Approve candidate status"
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            colorScheme="green"
+                                                            onClick={() => handleApproveCandidate(candidate)}
+                                                            loading={approveCandidateMutation.isPending}
+                                                        >
+                                                            <FiShield />
+                                                        </IconButton>
+                                                    )}
                                                 <IconButton
                                                     aria-label="Delete candidate"
                                                     size="sm"

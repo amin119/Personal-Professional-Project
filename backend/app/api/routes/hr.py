@@ -72,7 +72,7 @@ def approve_candidate_status(
     if not candidate.status:
         raise HTTPException(status_code=400, detail="Candidate status must be set before approval.")
 
-    if not  current_user.is_admin:
+    if not current_user.is_superuser:
         raise HTTPException(
             status_code=403,
             detail="Only admin can approve candidate status"
